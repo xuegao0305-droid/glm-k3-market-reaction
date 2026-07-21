@@ -9,7 +9,6 @@ import {
   Legend,
   LinearScale,
   LineElement,
-  LogarithmicScale,
   PointElement,
   Tooltip,
   type ChartOptions,
@@ -21,7 +20,6 @@ import { siteData } from "./data";
 ChartJS.register(
   CategoryScale,
   LinearScale,
-  LogarithmicScale,
   PointElement,
   LineElement,
   BarElement,
@@ -58,7 +56,8 @@ const valueLabelPlugin: Plugin<"bar"> = {
       meta.data.forEach((element, index) => {
         const value = Number(dataset.data[index]);
         if (!Number.isFinite(value)) return;
-        const point = element.tooltipPosition();
+        const point = element.tooltipPosition(false);
+        if (point.x === null || point.y === null) return;
         const suffix = (dataset as typeof dataset & { valueSuffix?: string })
           .valueSuffix ?? "";
         ctx.fillStyle = palette.ink;
@@ -260,10 +259,26 @@ const familyColors: Record<string, string> = {
   GLM: palette.glm,
 };
 
-const parameterDates = Array.from(
-  new Set(siteData.parameters.map((row) => row.date)),
-).sort();
 const parameterFamilies = ["DeepSeek", "MiniMax", "Qwen", "Kimi", "GLM"];
+const parameterChartStart = Date.UTC(2024, 11, 1);
+const oneDayMs = 24 * 60 * 60 * 1000;
+
+type ParameterPoint = {
+  x: number;
+  y: number;
+  model: string;
+  date: string;
+};
+
+function dateToChartDay(date: string) {
+  return (Date.parse(`${date}T00:00:00Z`) - parameterChartStart) / oneDayMs;
+}
+
+function chartDayToDate(value: number) {
+  return new Date(parameterChartStart + value * oneDayMs)
+    .toISOString()
+    .slice(0, 10);
+}
 
 function formatDateShort(date: string) {
   return date.slice(2, 7).replace("-", "/");
@@ -273,6 +288,50 @@ function formatParameters(value: number) {
   if (value >= 1000) return `${(value / 1000).toFixed(1)}T`;
   return `${value}B`;
 }
+
+function shortParameterModelName(model: string) {
+  return model
+    .replace("Qwen3-235B-A22B", "Qwen3")
+    .replace("Qwen3.5-397B-A17B", "Qwen3.5");
+}
+
+const parameterPointLabelPlugin: Plugin<"line"> = {
+  id: "parameterPointLabels",
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea } = chart;
+    const compact = chart.width < 760;
+    ctx.save();
+
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      const meta = chart.getDatasetMeta(datasetIndex);
+      meta.data.forEach((element, index) => {
+        const point = element.tooltipPosition(false);
+        const raw = dataset.data[index] as unknown as ParameterPoint;
+        if (!raw || !Number.isFinite(raw.y) || point.x === null || point.y === null) return;
+
+        const placeBelow = point.y < chartArea.top + 30 || raw.model === "GLM-4.5";
+        const placeLeft = point.x > chartArea.left + chartArea.width * 0.72;
+        const label = compact
+          ? formatParameters(raw.y)
+          : `${shortParameterModelName(raw.model)}  ${formatParameters(raw.y)}`;
+
+        ctx.font = compact
+          ? '600 10px "PingFang SC", sans-serif'
+          : '600 11px "PingFang SC", sans-serif';
+        ctx.fillStyle = String(dataset.borderColor ?? palette.ink);
+        ctx.textAlign = placeLeft ? "right" : "left";
+        ctx.textBaseline = placeBelow ? "top" : "bottom";
+        ctx.fillText(
+          label,
+          point.x + (placeLeft ? -7 : 7),
+          point.y + (placeBelow ? 8 : -8),
+        );
+      });
+    });
+
+    ctx.restore();
+  },
+};
 
 function SectionHead({
   eyebrow,
@@ -298,23 +357,30 @@ function ParameterChart() {
   const chartData = useMemo(() => {
     const field = view === "total" ? "total_params_bn" : "active_params_bn";
     return {
-      labels: parameterDates.map(formatDateShort),
       datasets: parameterFamilies.map((family) => {
-        const familyRows = siteData.parameters.filter((row) => row.family === family);
+        const familyRows = siteData.parameters
+          .filter((row) => row.family === family && row.chart_role === "mainline")
+          .sort((a, b) => a.date.localeCompare(b.date));
         return {
           label: family,
-          data: parameterDates.map((date) => {
-            const row = familyRows.find((item) => item.date === date);
-            const value = row?.[field];
-            return typeof value === "number" ? value : null;
+          data: familyRows.flatMap((row) => {
+            const value = row[field];
+            return typeof value === "number"
+              ? [{
+                  x: dateToChartDay(row.date),
+                  y: value,
+                  model: row.model,
+                  date: row.date,
+                }]
+              : [];
           }),
           borderColor: familyColors[family],
           backgroundColor: familyColors[family],
           borderWidth: 3,
           pointRadius: 5,
           pointHoverRadius: 8,
-          spanGaps: true,
-          tension: 0.08,
+          spanGaps: false,
+          tension: 0,
         };
       }),
     };
@@ -335,32 +401,38 @@ function ParameterChart() {
           title: (items) => {
             const item = items[0];
             if (!item) return "";
-            const date = parameterDates[item.dataIndex];
-            const family = item.dataset.label;
-            const row = siteData.parameters.find(
-              (entry) => entry.date === date && entry.family === family,
-            );
-            return row ? `${row.model}  ${row.date}` : date;
+            const raw = item.raw as ParameterPoint;
+            return `${raw.model}  ${raw.date}`;
           },
-          label: (item) => `${view === "total" ? "总参数" : "激活参数"}  ${formatParameters(Number(item.raw))}`,
+          label: (item) => {
+            const raw = item.raw as ParameterPoint;
+            return `${view === "total" ? "总参数" : "激活参数"}  ${formatParameters(raw.y)}`;
+          },
         },
       },
     },
     scales: {
       x: {
+        type: "linear",
+        min: dateToChartDay("2024-12-01"),
+        max: dateToChartDay("2026-08-01"),
         grid: { display: false },
-        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 9 },
+        ticks: {
+          maxRotation: 0,
+          maxTicksLimit: 7,
+          callback: (value) => formatDateShort(chartDayToDate(Number(value))),
+        },
       },
       y: view === "total"
         ? {
-            type: "logarithmic",
-            min: 20,
-            max: 4000,
+            type: "linear",
+            beginAtZero: true,
+            min: 0,
+            max: 3000,
             grid: { color: palette.grid },
             ticks: {
-              callback: (value) => [30, 100, 300, 1000, 3000].includes(Number(value))
-                ? formatParameters(Number(value))
-                : "",
+              stepSize: 500,
+              callback: (value) => formatParameters(Number(value)),
             },
           }
         : {
@@ -392,12 +464,12 @@ function ParameterChart() {
         </button>
       </div>
       <div className="parameter-chart-wrap">
-        <Line data={chartData} options={options} />
+        <Line data={chartData} options={options} plugins={[parameterPointLabelPlugin]} />
       </div>
       {view === "total" ? (
-        <p className="chart-caption">总参数使用对数刻度，便于同时观察35B和2.8T模型</p>
+        <p className="chart-caption">线性坐标从0开始，只连接各公司的主力通用模型；Qwen3.6 35B-A3B属于轻量开发者版本，未接入旗舰折线</p>
       ) : (
-        <p className="chart-caption">GLM-5.2和K3没有公开激活参数，图中保持空白</p>
+        <p className="chart-caption">线性坐标从0开始；GLM-5.2和K3没有公开激活参数，两个系列在公开数据结束处停止</p>
       )}
     </div>
   );
@@ -598,8 +670,8 @@ export default function Home() {
       <section className="page-section" id="parameters">
         <SectionHead
           eyebrow="05 / PARAMETER PATH"
-          title="总容量继续增大，激活计算没有按同样速度上升"
-          note="点击按钮切换总参数和激活参数，悬停或轻触数据点可查看模型名称"
+          title="主力通用模型的总参数差距正在拉大"
+          note="折线按真实时间和真实比例绘制，模型名与参数量直接标在数据点旁"
         />
         <ParameterChart />
       </section>
@@ -632,6 +704,8 @@ export default function Home() {
             <a href="https://openrouter.ai/moonshotai/kimi-k3" target="_blank" rel="noreferrer">OpenRouter Kimi K3</a>
             <a href="https://www.boursorama.com/bourse/actualites/wall-street-cloture-en-baisse-doutes-renouveles-sur-l-ia-1d61b588e430a0ab8d12ce92695afb2f" target="_blank" rel="noreferrer">美国市场收盘报道</a>
             <a href="https://api-docs.deepseek.com/news/news260424/" target="_blank" rel="noreferrer">DeepSeek参数资料</a>
+            <a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noreferrer">Qwen3.5 397B官方模型卡</a>
+            <a href="https://huggingface.co/Qwen/Qwen3.6-35B-A3B" target="_blank" rel="noreferrer">Qwen3.6 35B官方模型卡</a>
           </div>
           <p>相对收益等于个股事件收益减恒生科技指数事件收益，首日和两日窗口按香港交易日收盘价计算</p>
         </details>

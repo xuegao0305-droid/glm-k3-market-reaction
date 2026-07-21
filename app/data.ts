@@ -715,6 +715,7 @@ export const siteData = {
       "model": "DeepSeek V3",
       "total_params_bn": 671,
       "active_params_bn": 37,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "从V3开始用较小激活量承载671B总容量"
     },
@@ -724,6 +725,7 @@ export const siteData = {
       "model": "MiniMax-01",
       "total_params_bn": 456,
       "active_params_bn": 45.9,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "长上下文路线起点"
     },
@@ -733,6 +735,7 @@ export const siteData = {
       "model": "Qwen3-235B-A22B",
       "total_params_bn": 235,
       "active_params_bn": 22,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "旗舰开放MoE"
     },
@@ -742,6 +745,7 @@ export const siteData = {
       "model": "Kimi K2",
       "total_params_bn": 1000,
       "active_params_bn": 32,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "开放模型进入1T级"
     },
@@ -751,6 +755,7 @@ export const siteData = {
       "model": "GLM-4.5",
       "total_params_bn": 355,
       "active_params_bn": 32,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "统一推理、代码与智能体"
     },
@@ -760,6 +765,7 @@ export const siteData = {
       "model": "MiniMax M2",
       "total_params_bn": 230,
       "active_params_bn": 10,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "主动缩小激活量以换速度和成本"
     },
@@ -769,6 +775,7 @@ export const siteData = {
       "model": "GLM-5",
       "total_params_bn": 744,
       "active_params_bn": 40,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "总参数约翻倍，激活量只增加8B"
     },
@@ -778,6 +785,7 @@ export const siteData = {
       "model": "Qwen3.5-397B-A17B",
       "total_params_bn": 397,
       "active_params_bn": 17,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "总容量增加，激活量下降"
     },
@@ -787,6 +795,7 @@ export const siteData = {
       "model": "Qwen3.6-35B-A3B",
       "total_params_bn": 35,
       "active_params_bn": 3,
+      "chart_role": "compact_variant",
       "parameter_basis": "官方架构参数",
       "change_note": "开放版本转向小激活、高部署效率"
     },
@@ -796,6 +805,7 @@ export const siteData = {
       "model": "DeepSeek V4 Pro",
       "total_params_bn": 1600,
       "active_params_bn": 49,
+      "chart_role": "mainline",
       "parameter_basis": "官方架构参数",
       "change_note": "总参数跨入1.6T，激活量仍低于50B"
     },
@@ -805,6 +815,7 @@ export const siteData = {
       "model": "MiniMax M3",
       "total_params_bn": 428,
       "active_params_bn": 23,
+      "chart_role": "mainline",
       "parameter_basis": "官方模型卡约数",
       "change_note": "规模回升并加入原生多模态与稀疏注意力"
     },
@@ -814,6 +825,7 @@ export const siteData = {
       "model": "GLM-5.2",
       "total_params_bn": 753,
       "active_params_bn": null,
+      "chart_role": "mainline",
       "parameter_basis": "Hugging Face模型页文件统计",
       "change_note": "模型页统计约753B，官方未单独披露激活参数量"
     },
@@ -823,6 +835,7 @@ export const siteData = {
       "model": "Kimi K3",
       "total_params_bn": 2800,
       "active_params_bn": null,
+      "chart_role": "mainline",
       "parameter_basis": "官方披露总参数",
       "change_note": "激活专家数已披露，激活参数量待技术报告"
     }
@@ -880,4 +893,3 @@ export const siteData = {
     }
   ]
 } as const;
-
