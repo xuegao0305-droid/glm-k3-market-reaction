@@ -608,6 +608,41 @@ export const siteData = {
       "magnitude_gap_pp": 16.68
     }
   ],
+  "bigTechTrend": [
+    { "date": "2026-07-06", "security": "阿里巴巴", "close": 95.95, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "阿里巴巴", "close": 95.80, "indexed_close": 99.84 },
+    { "date": "2026-07-08", "security": "阿里巴巴", "close": 107.50, "indexed_close": 112.04 },
+    { "date": "2026-07-09", "security": "阿里巴巴", "close": 108.00, "indexed_close": 112.56 },
+    { "date": "2026-07-10", "security": "阿里巴巴", "close": 110.20, "indexed_close": 114.85 },
+    { "date": "2026-07-13", "security": "阿里巴巴", "close": 110.70, "indexed_close": 115.37 },
+    { "date": "2026-07-14", "security": "阿里巴巴", "close": 110.80, "indexed_close": 115.48 },
+    { "date": "2026-07-15", "security": "阿里巴巴", "close": 113.40, "indexed_close": 118.19 },
+    { "date": "2026-07-16", "security": "阿里巴巴", "close": 116.90, "indexed_close": 121.83 },
+    { "date": "2026-07-17", "security": "阿里巴巴", "close": 112.60, "indexed_close": 117.35 },
+    { "date": "2026-07-20", "security": "阿里巴巴", "close": 116.80, "indexed_close": 121.73 },
+    { "date": "2026-07-06", "security": "腾讯", "close": 452.00, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "腾讯", "close": 461.20, "indexed_close": 102.04 },
+    { "date": "2026-07-08", "security": "腾讯", "close": 478.80, "indexed_close": 105.93 },
+    { "date": "2026-07-09", "security": "腾讯", "close": 469.60, "indexed_close": 103.89 },
+    { "date": "2026-07-10", "security": "腾讯", "close": 460.20, "indexed_close": 101.81 },
+    { "date": "2026-07-13", "security": "腾讯", "close": 457.60, "indexed_close": 101.24 },
+    { "date": "2026-07-14", "security": "腾讯", "close": 456.20, "indexed_close": 100.93 },
+    { "date": "2026-07-15", "security": "腾讯", "close": 474.00, "indexed_close": 104.87 },
+    { "date": "2026-07-16", "security": "腾讯", "close": 484.00, "indexed_close": 107.08 },
+    { "date": "2026-07-17", "security": "腾讯", "close": 461.60, "indexed_close": 102.12 },
+    { "date": "2026-07-20", "security": "腾讯", "close": 477.80, "indexed_close": 105.71 },
+    { "date": "2026-07-06", "security": "百度", "close": 110.50, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "百度", "close": 110.60, "indexed_close": 100.09 },
+    { "date": "2026-07-08", "security": "百度", "close": 117.60, "indexed_close": 106.43 },
+    { "date": "2026-07-09", "security": "百度", "close": 114.40, "indexed_close": 103.53 },
+    { "date": "2026-07-10", "security": "百度", "close": 115.40, "indexed_close": 104.43 },
+    { "date": "2026-07-13", "security": "百度", "close": 114.30, "indexed_close": 103.44 },
+    { "date": "2026-07-14", "security": "百度", "close": 106.00, "indexed_close": 95.93 },
+    { "date": "2026-07-15", "security": "百度", "close": 107.50, "indexed_close": 97.29 },
+    { "date": "2026-07-16", "security": "百度", "close": 110.30, "indexed_close": 99.82 },
+    { "date": "2026-07-17", "security": "百度", "close": 106.50, "indexed_close": 96.38 },
+    { "date": "2026-07-20", "security": "百度", "close": 109.20, "indexed_close": 98.82 }
+  ],
   "usTrend": [
     { "date": "2026-07-06", "security": "纳斯达克综合", "close": 26121.16, "indexed_close": 100 },
     { "date": "2026-07-07", "security": "纳斯达克综合", "close": 25818.69, "indexed_close": 98.84 },
@@ -631,17 +666,17 @@ export const siteData = {
     { "date": "2026-07-16", "security": "NVIDIA", "close": 207.4, "indexed_close": 106.06 },
     { "date": "2026-07-17", "security": "NVIDIA", "close": 202.81, "indexed_close": 103.71 },
     { "date": "2026-07-20", "security": "NVIDIA", "close": 203.28, "indexed_close": 103.95 },
-    { "date": "2026-07-06", "security": "Meta", "close": 600.29, "indexed_close": 100 },
-    { "date": "2026-07-07", "security": "Meta", "close": 615.58, "indexed_close": 102.55 },
-    { "date": "2026-07-08", "security": "Meta", "close": 603.12, "indexed_close": 100.47 },
-    { "date": "2026-07-09", "security": "Meta", "close": 631.48, "indexed_close": 105.2 },
-    { "date": "2026-07-10", "security": "Meta", "close": 669.21, "indexed_close": 111.48 },
-    { "date": "2026-07-13", "security": "Meta", "close": 656.73, "indexed_close": 109.4 },
-    { "date": "2026-07-14", "security": "Meta", "close": 661.04, "indexed_close": 110.12 },
-    { "date": "2026-07-15", "security": "Meta", "close": 681.31, "indexed_close": 113.5 },
-    { "date": "2026-07-16", "security": "Meta", "close": 664.54, "indexed_close": 110.7 },
-    { "date": "2026-07-17", "security": "Meta", "close": 646.01, "indexed_close": 107.62 },
-    { "date": "2026-07-20", "security": "Meta", "close": 645.74, "indexed_close": 107.57 }
+    { "date": "2026-07-06", "security": "存储股等权组合", "close": 100, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "存储股等权组合", "close": 93.39, "indexed_close": 93.39 },
+    { "date": "2026-07-08", "security": "存储股等权组合", "close": 96.89, "indexed_close": 96.89 },
+    { "date": "2026-07-09", "security": "存储股等权组合", "close": 102.44, "indexed_close": 102.44 },
+    { "date": "2026-07-10", "security": "存储股等权组合", "close": 103.39, "indexed_close": 103.39 },
+    { "date": "2026-07-13", "security": "存储股等权组合", "close": 95.77, "indexed_close": 95.77 },
+    { "date": "2026-07-14", "security": "存储股等权组合", "close": 99.38, "indexed_close": 99.38 },
+    { "date": "2026-07-15", "security": "存储股等权组合", "close": 91.13, "indexed_close": 91.13 },
+    { "date": "2026-07-16", "security": "存储股等权组合", "close": 82.79, "indexed_close": 82.79 },
+    { "date": "2026-07-17", "security": "存储股等权组合", "close": 82.17, "indexed_close": 82.17 },
+    { "date": "2026-07-20", "security": "存储股等权组合", "close": 84.01, "indexed_close": 84.01 }
   ],
   "parameters": [
     {
@@ -785,25 +820,16 @@ export const siteData = {
       "change_note": "2.4T总参数，激活参数量和开放权重时间未公布"
     }
   ],
-  "router": [
-    {
-      "model": "GLM-5.2",
-      "cumulative_tokens_bn": 3640,
-      "days_observed": 35,
-      "rough_daily_bn": 104,
-      "providers": 26,
-      "as_of": "2026-07-21 页面读取",
-      "constraint": "累计值会动态变化，多供应商可路由"
-    },
-    {
-      "model": "Kimi K3",
-      "cumulative_tokens_bn": 562,
-      "days_observed": 5,
-      "rough_daily_bn": 112,
-      "providers": 1,
-      "as_of": "2026-07-21 页面读取",
-      "constraint": "单供应商且页面提示容量受限与频繁429"
-    }
+  "routerWeekly": [
+    { "model": "腾讯 HY3 免费版", "tokens_tn": 11.840, "rank": 1, "availability": "完整近7日" },
+    { "model": "小米 MiMo V2.5", "tokens_tn": 9.373, "rank": 2, "availability": "完整近7日" },
+    { "model": "DeepSeek V4 Flash", "tokens_tn": 5.335, "rank": 3, "availability": "完整近7日" },
+    { "model": "GLM-5.2", "tokens_tn": 3.573, "rank": 4, "availability": "完整近7日" },
+    { "model": "MiniMax M3", "tokens_tn": 3.457, "rank": 5, "availability": "完整近7日" },
+    { "model": "Claude 4.7 Opus", "tokens_tn": 2.065, "rank": 8, "availability": "完整近7日" },
+    { "model": "GPT-5.5", "tokens_tn": 0.631, "rank": 14, "availability": "完整近7日" },
+    { "model": "Kimi K3", "tokens_tn": 0.550, "rank": 19, "availability": "上线5天" },
+    { "model": "Qwen3.7 Max", "tokens_tn": 0.183, "rank": 37, "availability": "完整近7日" }
   ],
   "paths": [
     {

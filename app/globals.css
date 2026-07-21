@@ -73,7 +73,7 @@ summary:focus-visible {
 
 .nav-links {
   display: flex;
-  gap: 22px;
+  gap: 18px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -283,6 +283,10 @@ summary:focus-visible {
   height: 560px;
 }
 
+.compact-chart-wrap {
+  height: 500px;
+}
+
 .chart-caption {
   margin: 16px 10px 0;
   color: var(--muted);
@@ -414,6 +418,33 @@ summary:focus-visible {
   height: 560px;
 }
 
+.market-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 10px 0;
+}
+
+.market-facts span {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(246, 243, 237, 0.72);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.market-facts strong {
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
 .legend-row {
   display: flex;
   flex-wrap: wrap;
@@ -524,6 +555,18 @@ summary:focus-visible {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
+}
+
+.router-section {
+  padding-top: 138px;
+}
+
+.router-chart-card {
+  padding: 30px 28px 20px;
+}
+
+.router-chart-wrap {
+  height: 610px;
 }
 
 .parameter-card {
@@ -750,6 +793,7 @@ summary {
   .impact-card,
   .stock-card,
   .us-card,
+  .router-chart-card,
   .parameter-card {
     padding-right: 8px;
     padding-left: 8px;
@@ -762,6 +806,14 @@ summary {
 
   .us-chart-wrap {
     height: 500px;
+  }
+
+  .router-chart-wrap {
+    height: 590px;
+  }
+
+  .market-facts {
+    grid-template-columns: 1fr;
   }
 
   .parameter-chart-wrap {

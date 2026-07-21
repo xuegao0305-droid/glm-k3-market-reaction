@@ -11,17 +11,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: "GLM-5.2与Kimi K3市场反应",
-    description: "用事件时间线、同窗股价比较、海外市场和参数变化解释两次模型发布",
+    description: "用完整股价路径、OpenRouter调用量和参数变化比较GLM-5.2与Kimi K3发布后的市场反应",
     openGraph: {
       title: "GLM-5.2与Kimi K3市场反应",
-      description: "GLM的即时提振更强，K3的两日冲击更大、范围更广",
+      description: "GLM利好集中在智谱，K3后两家纯模型股同步下跌",
       type: "website",
       images: [{ url: new URL("/og.png", base).toString(), width: 1734, height: 907 }],
     },
     twitter: {
       card: "summary_large_image",
       title: "GLM-5.2与Kimi K3市场反应",
-      description: "GLM的即时提振更强，K3的两日冲击更大、范围更广",
+      description: "GLM利好集中在智谱，K3后两家纯模型股同步下跌",
       images: [new URL("/og.png", base).toString()],
     },
   };
