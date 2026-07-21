@@ -608,105 +608,40 @@ export const siteData = {
       "magnitude_gap_pp": 16.68
     }
   ],
-  "usMarket": [
-    {
-      "security": "Apple",
-      "category": "平台与模型映射",
-      "return_pct": 0.14,
-      "model_mapping": "AI资本开支和模型收入映射较弱",
-      "confounder": "近期AI策略更克制"
-    },
-    {
-      "security": "道琼斯",
-      "category": "主要指数",
-      "return_pct": -0.77,
-      "model_mapping": "美国大盘",
-      "confounder": "油价与地缘风险"
-    },
-    {
-      "security": "Broadcom",
-      "category": "芯片",
-      "return_pct": -0.97,
-      "model_mapping": "AI加速与网络芯片",
-      "confounder": "此前芯片板块已回撤"
-    },
-    {
-      "security": "S&P 500",
-      "category": "主要指数",
-      "return_pct": -1.01,
-      "model_mapping": "美国大盘",
-      "confounder": "油价、利率和财报"
-    },
-    {
-      "security": "AMD",
-      "category": "芯片",
-      "return_pct": -1.03,
-      "model_mapping": "AI加速芯片",
-      "confounder": "此前芯片板块已回撤"
-    },
-    {
-      "security": "Amazon",
-      "category": "平台与模型映射",
-      "return_pct": -1.06,
-      "model_mapping": "Anthropic投资方与AWS合作方",
-      "confounder": "公司业务构成广"
-    },
-    {
-      "security": "纳斯达克",
-      "category": "主要指数",
-      "return_pct": -1.4,
-      "model_mapping": "高权重科技指数",
-      "confounder": "科技股此前已经回撤"
-    },
-    {
-      "security": "Microsoft",
-      "category": "平台与模型映射",
-      "return_pct": -1.82,
-      "model_mapping": "OpenAI股东与商业合作方",
-      "confounder": "公司业务构成广"
-    },
-    {
-      "security": "Intel",
-      "category": "芯片",
-      "return_pct": -2,
-      "model_mapping": "通用与AI芯片",
-      "confounder": "自身基本面影响"
-    },
-    {
-      "security": "Alphabet",
-      "category": "平台与模型映射",
-      "return_pct": -2.17,
-      "model_mapping": "Gemini开发者与Anthropic投资方",
-      "confounder": "旗舰模型延期报道"
-    },
-    {
-      "security": "NVIDIA",
-      "category": "芯片",
-      "return_pct": -2.21,
-      "model_mapping": "AI加速芯片与算力支出",
-      "confounder": "此前芯片板块已回撤"
-    },
-    {
-      "security": "Texas Instruments",
-      "category": "芯片",
-      "return_pct": -2.47,
-      "model_mapping": "模拟芯片，AI映射较弱",
-      "confounder": "板块与公司因素"
-    },
-    {
-      "security": "Meta",
-      "category": "平台与模型映射",
-      "return_pct": -2.79,
-      "model_mapping": "上市的前沿模型开发商",
-      "confounder": "高资本开支担忧"
-    },
-    {
-      "security": "SpaceX",
-      "category": "平台与模型映射",
-      "return_pct": -5.43,
-      "model_mapping": "持有xAI与Grok的上市主体",
-      "confounder": "同日Starship试飞中止"
-    }
+  "usTrend": [
+    { "date": "2026-07-06", "security": "纳斯达克综合", "close": 26121.16, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "纳斯达克综合", "close": 25818.69, "indexed_close": 98.84 },
+    { "date": "2026-07-08", "security": "纳斯达克综合", "close": 25870.65, "indexed_close": 99.04 },
+    { "date": "2026-07-09", "security": "纳斯达克综合", "close": 26206.89, "indexed_close": 100.33 },
+    { "date": "2026-07-10", "security": "纳斯达克综合", "close": 26281.61, "indexed_close": 100.61 },
+    { "date": "2026-07-13", "security": "纳斯达克综合", "close": 25873.18, "indexed_close": 99.05 },
+    { "date": "2026-07-14", "security": "纳斯达克综合", "close": 26107.01, "indexed_close": 99.95 },
+    { "date": "2026-07-15", "security": "纳斯达克综合", "close": 26269.23, "indexed_close": 100.57 },
+    { "date": "2026-07-16", "security": "纳斯达克综合", "close": 25881.95, "indexed_close": 99.08 },
+    { "date": "2026-07-17", "security": "纳斯达克综合", "close": 25520.24, "indexed_close": 97.7 },
+    { "date": "2026-07-20", "security": "纳斯达克综合", "close": 25508.07, "indexed_close": 97.65 },
+    { "date": "2026-07-06", "security": "NVIDIA", "close": 195.55, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "NVIDIA", "close": 196.93, "indexed_close": 100.71 },
+    { "date": "2026-07-08", "security": "NVIDIA", "close": 204.12, "indexed_close": 104.38 },
+    { "date": "2026-07-09", "security": "NVIDIA", "close": 202.78, "indexed_close": 103.7 },
+    { "date": "2026-07-10", "security": "NVIDIA", "close": 210.96, "indexed_close": 107.88 },
+    { "date": "2026-07-13", "security": "NVIDIA", "close": 203.53, "indexed_close": 104.08 },
+    { "date": "2026-07-14", "security": "NVIDIA", "close": 211.8, "indexed_close": 108.31 },
+    { "date": "2026-07-15", "security": "NVIDIA", "close": 212.5, "indexed_close": 108.67 },
+    { "date": "2026-07-16", "security": "NVIDIA", "close": 207.4, "indexed_close": 106.06 },
+    { "date": "2026-07-17", "security": "NVIDIA", "close": 202.81, "indexed_close": 103.71 },
+    { "date": "2026-07-20", "security": "NVIDIA", "close": 203.28, "indexed_close": 103.95 },
+    { "date": "2026-07-06", "security": "Meta", "close": 600.29, "indexed_close": 100 },
+    { "date": "2026-07-07", "security": "Meta", "close": 615.58, "indexed_close": 102.55 },
+    { "date": "2026-07-08", "security": "Meta", "close": 603.12, "indexed_close": 100.47 },
+    { "date": "2026-07-09", "security": "Meta", "close": 631.48, "indexed_close": 105.2 },
+    { "date": "2026-07-10", "security": "Meta", "close": 669.21, "indexed_close": 111.48 },
+    { "date": "2026-07-13", "security": "Meta", "close": 656.73, "indexed_close": 109.4 },
+    { "date": "2026-07-14", "security": "Meta", "close": 661.04, "indexed_close": 110.12 },
+    { "date": "2026-07-15", "security": "Meta", "close": 681.31, "indexed_close": 113.5 },
+    { "date": "2026-07-16", "security": "Meta", "close": 664.54, "indexed_close": 110.7 },
+    { "date": "2026-07-17", "security": "Meta", "close": 646.01, "indexed_close": 107.62 },
+    { "date": "2026-07-20", "security": "Meta", "close": 645.74, "indexed_close": 107.57 }
   ],
   "parameters": [
     {
@@ -838,6 +773,16 @@ export const siteData = {
       "chart_role": "mainline",
       "parameter_basis": "官方披露总参数",
       "change_note": "激活专家数已披露，激活参数量待技术报告"
+    },
+    {
+      "date": "2026-07-19",
+      "family": "Qwen",
+      "model": "Qwen3.8-Max-Preview",
+      "total_params_bn": 2400,
+      "active_params_bn": null,
+      "chart_role": "mainline",
+      "parameter_basis": "阿里官方披露，预览版",
+      "change_note": "2.4T总参数，激活参数量和开放权重时间未公布"
     }
   ],
   "router": [

@@ -411,7 +411,7 @@ summary:focus-visible {
 }
 
 .us-chart-wrap {
-  height: 650px;
+  height: 560px;
 }
 
 .legend-row {
@@ -761,7 +761,7 @@ summary {
   }
 
   .us-chart-wrap {
-    height: 720px;
+    height: 500px;
   }
 
   .parameter-chart-wrap {

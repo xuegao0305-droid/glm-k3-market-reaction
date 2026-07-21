@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  BarElement,
   CategoryScale,
   Chart as ChartJS,
   Filler,
@@ -14,7 +13,7 @@ import {
   type ChartOptions,
   type Plugin,
 } from "chart.js";
-import { Bar, Line } from "react-chartjs-2";
+import { Line } from "react-chartjs-2";
 import { siteData } from "./data";
 
 ChartJS.register(
@@ -22,7 +21,6 @@ ChartJS.register(
   LinearScale,
   PointElement,
   LineElement,
-  BarElement,
   Filler,
   Tooltip,
   Legend,
@@ -45,35 +43,78 @@ const palette = {
   gold: "#c7892d",
 };
 
-const valueLabelPlugin: Plugin<"bar"> = {
-  id: "valueLabels",
-  afterDatasetsDraw(chart) {
-    const { ctx } = chart;
-    ctx.save();
-    ctx.font = '600 12px "PingFang SC", sans-serif';
-    chart.data.datasets.forEach((dataset, datasetIndex) => {
-      const meta = chart.getDatasetMeta(datasetIndex);
-      meta.data.forEach((element, index) => {
-        const value = Number(dataset.data[index]);
-        if (!Number.isFinite(value)) return;
-        const point = element.tooltipPosition(false);
-        if (point.x === null || point.y === null) return;
-        const suffix = (dataset as typeof dataset & { valueSuffix?: string })
-          .valueSuffix ?? "";
-        ctx.fillStyle = palette.ink;
-        ctx.textBaseline = "middle";
-        ctx.textAlign = value >= 0 ? "left" : "right";
-        const x = point.x + (value >= 0 ? 8 : -8);
-        ctx.fillText(`${value > 0 ? "+" : ""}${value.toFixed(2)}${suffix}`, x, point.y);
-      });
-    });
-    ctx.restore();
-  },
+type ChartEvent = {
+  chartDate: string;
+  eventDate: string;
+  label: string;
+  shortLabel: string;
+  color: string;
+  row: number;
 };
+
+function createEventMarkerPlugin(
+  id: string,
+  labels: string[],
+  events: ChartEvent[],
+): Plugin<"line"> {
+  return {
+    id,
+    afterDraw(chart) {
+      const { ctx, chartArea, scales } = chart;
+      const compact = chart.width < 760;
+      ctx.save();
+
+      events.forEach((event) => {
+        const index = labels.indexOf(event.chartDate);
+        if (index < 0) return;
+        const x = scales.x.getPixelForValue(index);
+        const text = `${event.eventDate.slice(5).replace("-", "/")} ${compact ? event.shortLabel : event.label}`;
+        const nearRight = x > chartArea.right - 120;
+
+        ctx.strokeStyle = event.color;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = event.color;
+        ctx.beginPath();
+        ctx.arc(x, chartArea.top, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = compact
+          ? '700 9px "PingFang SC", sans-serif'
+          : '700 11px "PingFang SC", sans-serif';
+        ctx.textAlign = nearRight ? "right" : "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          text,
+          x + (nearRight ? -6 : 6),
+          chartArea.top - 38 + event.row * 17,
+        );
+      });
+
+      ctx.restore();
+    },
+  };
+}
 
 const stockLabels = siteData.marketTrend
   .filter((row) => row.company === "智谱AI")
   .map((row) => row.date);
+
+const stockEvents: ChartEvent[] = [
+  { chartDate: "2026-06-15", eventDate: "2026-06-13", label: "GLM产品开放", shortLabel: "GLM开放", color: palette.glm, row: 0 },
+  { chartDate: "2026-06-17", eventDate: "2026-06-17", label: "权重开源", shortLabel: "权重开源", color: palette.glm, row: 2 },
+  { chartDate: "2026-07-08", eventDate: "2026-07-08", label: "解禁与配售", shortLabel: "解禁配售", color: palette.index, row: 0 },
+  { chartDate: "2026-07-16", eventDate: "2026-07-16", label: "K3发布", shortLabel: "K3发布", color: palette.kimi, row: 2 },
+  { chartDate: "2026-07-20", eventDate: "2026-07-19", label: "Qwen3.8预览", shortLabel: "Qwen3.8", color: palette.qwen, row: 0 },
+];
+
+const stockEventPlugin = createEventMarkerPlugin("stockEvents", stockLabels, stockEvents);
 
 function marketSeries(company: "智谱AI" | "MiniMax" | "恒生科技") {
   return siteData.marketTrend
@@ -121,6 +162,7 @@ const stockData = {
 const stockOptions: ChartOptions<"line"> = {
   responsive: true,
   maintainAspectRatio: false,
+  layout: { padding: { top: 54 } },
   interaction: { mode: "index", intersect: false },
   plugins: {
     legend: {
@@ -156,98 +198,96 @@ const stockOptions: ChartOptions<"line"> = {
   },
 };
 
-const impactLabels = ["智谱AI 首日", "智谱AI 两日", "MiniMax 首日", "MiniMax 两日"];
-const impactData = {
-  labels: impactLabels,
-  datasets: [
-    {
-      label: "GLM-5.2",
-      data: [31.53, 35.36, 5.74, 6.19],
-      backgroundColor: palette.glm,
-      borderRadius: 7,
-      barThickness: 19,
-      valueSuffix: "pp",
-    },
-    {
-      label: "Kimi K3",
-      data: [-24.12, -40.77, -11.25, -22.87],
-      backgroundColor: palette.kimi,
-      borderRadius: 7,
-      barThickness: 19,
-      valueSuffix: "pp",
-    },
-  ],
-};
+const usLabels = siteData.usTrend
+  .filter((row) => row.security === "纳斯达克综合")
+  .map((row) => row.date);
 
-const impactOptions: ChartOptions<"bar"> = {
-  indexAxis: "y",
-  responsive: true,
-  maintainAspectRatio: false,
-  layout: { padding: { left: 50, right: 56 } },
-  plugins: {
-    legend: {
-      position: "bottom",
-      labels: { usePointStyle: true, boxWidth: 8, padding: 18 },
-    },
-    tooltip: {
-      callbacks: {
-        label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(2)}个百分点`,
-      },
-    },
-  },
-  scales: {
-    x: {
-      min: -48,
-      max: 43,
-      grid: { color: palette.grid },
-      title: { display: true, text: "个股收益减恒生科技收益，百分点" },
-    },
-    y: { grid: { display: false } },
-  },
-};
+function usSeries(security: "纳斯达克综合" | "NVIDIA" | "Meta") {
+  return siteData.usTrend
+    .filter((row) => row.security === security)
+    .map((row) => row.indexed_close);
+}
 
-const usColors: Record<string, string> = {
-  主要指数: "#7c8697",
-  芯片: palette.gold,
-  平台与模型映射: "#5874a7",
-};
+const usEvents: ChartEvent[] = [
+  { chartDate: "2026-07-16", eventDate: "2026-07-16", label: "K3发布", shortLabel: "K3发布", color: palette.kimi, row: 0 },
+  { chartDate: "2026-07-20", eventDate: "2026-07-19", label: "Qwen3.8预览", shortLabel: "Qwen3.8", color: palette.qwen, row: 2 },
+];
+
+const usEventPlugin = createEventMarkerPlugin("usEvents", usLabels, usEvents);
 
 const usData = {
-  labels: siteData.usMarket.map((row) => row.security),
+  labels: usLabels,
   datasets: [
     {
-      label: "7月17日涨跌幅",
-      data: siteData.usMarket.map((row) => row.return_pct),
-      backgroundColor: siteData.usMarket.map((row) => usColors[row.category]),
-      borderRadius: 6,
-      barThickness: 16,
-      valueSuffix: "%",
+      label: "纳斯达克综合",
+      data: usSeries("纳斯达克综合"),
+      borderColor: palette.index,
+      backgroundColor: palette.index,
+      borderDash: [6, 5],
+      borderWidth: 2,
+      pointRadius: 2,
+      pointHoverRadius: 6,
+      tension: 0.18,
+    },
+    {
+      label: "NVIDIA",
+      data: usSeries("NVIDIA"),
+      borderColor: palette.gold,
+      backgroundColor: palette.gold,
+      borderWidth: 3,
+      pointRadius: 2.5,
+      pointHoverRadius: 6,
+      tension: 0.18,
+    },
+    {
+      label: "Meta",
+      data: usSeries("Meta"),
+      borderColor: "#5874a7",
+      backgroundColor: "#5874a7",
+      borderWidth: 3,
+      pointRadius: 2.5,
+      pointHoverRadius: 6,
+      tension: 0.18,
     },
   ],
 };
 
-const usOptions: ChartOptions<"bar"> = {
-  indexAxis: "y",
+const usOptions: ChartOptions<"line"> = {
   responsive: true,
   maintainAspectRatio: false,
-  layout: { padding: { left: 48, right: 48 } },
+  layout: { padding: { top: 54 } },
+  interaction: { mode: "index", intersect: false },
   plugins: {
-    legend: { display: false },
+    legend: {
+      position: "top",
+      align: "start",
+      labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 18 },
+    },
     tooltip: {
       callbacks: {
-        label: (item) => `${Number(item.raw).toFixed(2)}%`,
-        afterLabel: (item) => siteData.usMarket[item.dataIndex]?.confounder ?? "",
+        title: (items) => items[0]?.label ?? "",
+        label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(1)}`,
+        footer: () => "2026年7月6日=100",
       },
     },
   },
   scales: {
     x: {
-      min: -6.2,
-      max: 0.8,
-      grid: { color: palette.grid },
-      title: { display: true, text: "单日涨跌幅，%" },
+      grid: { display: false },
+      ticks: {
+        maxRotation: 0,
+        autoSkip: true,
+        maxTicksLimit: 6,
+        callback: (_, index) => usLabels[index]?.slice(5).replace("-", "/") ?? "",
+      },
     },
-    y: { grid: { display: false } },
+    y: {
+      min: 96,
+      max: 116,
+      grid: { color: palette.grid },
+      ticks: { stepSize: 4 },
+      title: { display: true, text: "收盘价指数" },
+    },
   },
 };
 
@@ -292,7 +332,8 @@ function formatParameters(value: number) {
 function shortParameterModelName(model: string) {
   return model
     .replace("Qwen3-235B-A22B", "Qwen3")
-    .replace("Qwen3.5-397B-A17B", "Qwen3.5");
+    .replace("Qwen3.5-397B-A17B", "Qwen3.5")
+    .replace("Qwen3.8-Max-Preview", "Qwen3.8");
 }
 
 const parameterPointLabelPlugin: Plugin<"line"> = {
@@ -309,7 +350,9 @@ const parameterPointLabelPlugin: Plugin<"line"> = {
         const raw = dataset.data[index] as unknown as ParameterPoint;
         if (!raw || !Number.isFinite(raw.y) || point.x === null || point.y === null) return;
 
-        const placeBelow = point.y < chartArea.top + 30 || raw.model === "GLM-4.5";
+        const activeView = chart.scales.y.max <= 100;
+        const placeBelow = point.y < chartArea.top + 30
+          || (activeView && raw.model === "GLM-4.5");
         const placeLeft = point.x > chartArea.left + chartArea.width * 0.72;
         const label = compact
           ? formatParameters(raw.y)
@@ -467,9 +510,9 @@ function ParameterChart() {
         <Line data={chartData} options={options} plugins={[parameterPointLabelPlugin]} />
       </div>
       {view === "total" ? (
-        <p className="chart-caption">线性坐标从0开始，只连接各公司的主力通用模型；Qwen3.6 35B-A3B属于轻量开发者版本，未接入旗舰折线</p>
+        <p className="chart-caption">线性坐标从0开始，只连接各公司的主力通用模型；Qwen3.6 35B-A3B属于轻量开发者版本，未接入旗舰折线；Qwen3.8的2.4T来自厂商披露</p>
       ) : (
-        <p className="chart-caption">线性坐标从0开始；GLM-5.2和K3没有公开激活参数，两个系列在公开数据结束处停止</p>
+        <p className="chart-caption">线性坐标从0开始；GLM-5.2、K3和Qwen3.8没有公开激活参数，对应系列在公开数据结束处停止</p>
       )}
     </div>
   );
@@ -482,7 +525,7 @@ export default function Home() {
         <a className="brand" href="#top">MODEL RELEASE / MARKET REACTION</a>
         <div className="nav-links">
           <a href="#timeline">时间线</a>
-          <a href="#compare">影响比较</a>
+          <a href="#compare">影响逻辑</a>
           <a href="#global">海外反应</a>
           <a href="#parameters">参数变化</a>
         </div>
@@ -493,7 +536,7 @@ export default function Home() {
           <p className="eyebrow">GLM-5.2 × KIMI K3</p>
           <h1>GLM抬高智谱溢价，K3把竞争折价扩到两家公司</h1>
           <p className="hero-lede">
-            同一窗口比较后，GLM在智谱首日更强，K3在两日持续性和影响范围上更强
+            GLM后智谱独涨，K3后智谱和MiniMax连跌，K3的影响范围更广
           </p>
           <div className="hero-actions">
             <a className="primary-button" href="#timeline">进入事件时间线</a>
@@ -519,7 +562,7 @@ export default function Home() {
             <span>03</span>
             <div>
               <strong>估值重新分配</strong>
-              <p>第二个交易日的下跌集中在两家纯模型公司</p>
+              <p>K3后的下跌集中在两家纯模型公司</p>
             </div>
           </div>
         </div>
@@ -529,60 +572,21 @@ export default function Home() {
         <SectionHead
           eyebrow="01 / MARKET PATH"
           title="GLM先把上涨集中到智谱，K3随后让两家纯模型股一起下跌"
+          note="模型发布、权重开放和股票供给事件直接标在股价路径中"
         />
-        <div className="event-strip" aria-label="事件时间线">
-          <article className="event-card blue">
-            <time>06 / 13</time>
-            <strong>GLM产品开放</strong>
-            <span>首个交易日为6月15日</span>
-          </article>
-          <article className="event-card blue">
-            <time>06 / 17</time>
-            <strong>权重开源</strong>
-            <span>科创板辅导同日验收</span>
-          </article>
-          <article className="event-card neutral">
-            <time>07 / 08</time>
-            <strong>解禁与配售</strong>
-            <span>MiniMax次日解禁</span>
-          </article>
-          <article className="event-card red">
-            <time>07 / 16</time>
-            <strong>K3发布</strong>
-            <span>产品与API上线</span>
-          </article>
-          <article className="event-card red">
-            <time>07 / 20</time>
-            <strong>第二日继续下跌</strong>
-            <span>指数当日已经反弹</span>
-          </article>
-        </div>
         <div className="chart-card stock-card">
           <div className="stock-chart-wrap">
-            <Line data={stockData} options={stockOptions} />
+            <Line data={stockData} options={stockOptions} plugins={[stockEventPlugin]} />
           </div>
           <p className="chart-caption">
-            7月窗口同时包含解禁和配售，市场反应由模型竞争与股票供给共同影响
+            周末披露映射至下一交易日，7月窗口同时包含解禁和配售，因此不能把全部跌幅归因于K3
           </p>
         </div>
       </section>
 
-      <section className="page-section split-section" id="compare">
+      <section className="page-section explanation-section" id="compare">
         <SectionHead
-          eyebrow="02 / FAIR WINDOW"
-          title="GLM赢在智谱首日，K3赢在其余三组"
-          note="两次发布都使用首日和两个交易日，并扣除恒生科技指数"
-        />
-        <div className="chart-card impact-card">
-          <div className="impact-chart-wrap">
-            <Bar data={impactData} options={impactOptions} plugins={[valueLabelPlugin]} />
-          </div>
-        </div>
-      </section>
-
-      <section className="page-section explanation-section">
-        <SectionHead
-          eyebrow="03 / WHY IT CHANGED"
+          eyebrow="02 / WHY IT CHANGED"
           title="三件事让同一家公司先享受溢价，再承受折价"
         />
         <div className="reason-grid">
@@ -622,19 +626,18 @@ export default function Home() {
 
       <section className="page-section" id="global">
         <SectionHead
-          eyebrow="04 / GLOBAL REACTION"
-          title="美国科技股同步承压，单日跌幅同时受油价、财报和公司事件影响"
+          eyebrow="03 / GLOBAL REACTION"
+          title="K3发布后两日美股回撤，Qwen预览后的首个交易日基本企稳"
+          note="只保留市场指数、芯片龙头和一家上市模型公司，图式与港股一致"
         />
         <div className="global-grid">
           <div className="chart-card us-card">
             <div className="us-chart-wrap">
-              <Bar data={usData} options={usOptions} plugins={[valueLabelPlugin]} />
+              <Line data={usData} options={usOptions} plugins={[usEventPlugin]} />
             </div>
-            <div className="legend-row" aria-label="美国市场分类图例">
-              <span><i className="legend-index" />主要指数</span>
-              <span><i className="legend-chip" />芯片</span>
-              <span><i className="legend-platform" />平台与模型映射</span>
-            </div>
+            <p className="chart-caption">
+              三条线以7月6日为100，K3发布后的下跌也受到油价、地缘风险和既有科技股回撤影响
+            </p>
           </div>
 
           <aside className="router-card">
@@ -669,9 +672,9 @@ export default function Home() {
 
       <section className="page-section" id="parameters">
         <SectionHead
-          eyebrow="05 / PARAMETER PATH"
-          title="主力通用模型的总参数差距正在拉大"
-          note="折线按真实时间和真实比例绘制，模型名与参数量直接标在数据点旁"
+          eyebrow="04 / PARAMETER PATH"
+          title="K3和Qwen3.8把国产旗舰模型推到2T以上"
+          note="Qwen3.8为2.4T预览版，激活参数和开放权重时间尚未披露"
         />
         <ParameterChart />
       </section>
@@ -682,8 +685,8 @@ export default function Home() {
           <h2>下一次模型发布继续沿用同一把尺子</h2>
         </div>
         <div className="tracking-list">
-          <span>发布和开放权重是否同步</span>
-          <span>首日与两日相对收益</span>
+          <span>发布时间与首个交易日</span>
+          <span>事件前后的完整股价路径</span>
           <span>解禁、配售和成交量</span>
           <span>OpenRouter调用与供应商数</span>
           <span>API价格与可比收入</span>
@@ -706,8 +709,14 @@ export default function Home() {
             <a href="https://api-docs.deepseek.com/news/news260424/" target="_blank" rel="noreferrer">DeepSeek参数资料</a>
             <a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noreferrer">Qwen3.5 397B官方模型卡</a>
             <a href="https://huggingface.co/Qwen/Qwen3.6-35B-A3B" target="_blank" rel="noreferrer">Qwen3.6 35B官方模型卡</a>
+            <a href="https://docs.qwencloud.com/token-plan/overview" target="_blank" rel="noreferrer">Qwen3.8官方预览入口</a>
+            <a href="https://docs.qwencloud.com/developer-guides/getting-started/text-generation-models" target="_blank" rel="noreferrer">Qwen3.8官方模型说明</a>
+            <a href="https://x.com/Alibaba_Qwen/status/2078759124914098291" target="_blank" rel="noreferrer">Qwen3.8官方公告</a>
+            <a href="https://ca.investing.com/indices/nasdaq-composite-historical-data" target="_blank" rel="noreferrer">纳斯达克历史行情</a>
+            <a href="https://ca.investing.com/equities/nvidia-corp-historical-data" target="_blank" rel="noreferrer">NVIDIA历史行情</a>
+            <a href="https://ca.investing.com/equities/facebook-inc-historical-data" target="_blank" rel="noreferrer">Meta历史行情</a>
           </div>
-          <p>相对收益等于个股事件收益减恒生科技指数事件收益，首日和两日窗口按香港交易日收盘价计算</p>
+          <p>股价图按窗口首日归一为100，周末发布映射到下一交易日；事件标注用于定位时间，不代表单一因果归属</p>
         </details>
       </footer>
     </main>
