@@ -5,7 +5,6 @@ import {
   BarElement,
   CategoryScale,
   Chart as ChartJS,
-  Filler,
   Legend,
   LinearScale,
   LineElement,
@@ -23,7 +22,6 @@ ChartJS.register(
   BarElement,
   PointElement,
   LineElement,
-  Filler,
   Tooltip,
   Legend,
 );
@@ -122,10 +120,17 @@ const stockEvents: ChartEvent[] = [
 
 const stockEventPlugin = createEventMarkerPlugin("stockEvents", stockLabels, stockEvents);
 
-function marketSeries(company: "智谱AI" | "MiniMax" | "恒生科技") {
+function marketSeries(company: "智谱AI" | "MiniMax") {
   return siteData.marketTrend
     .filter((row) => row.company === company)
     .map((row) => row.indexed_close);
+}
+
+function bigTechFullSeries(security: "阿里巴巴" | "腾讯" | "百度") {
+  const rows = siteData.bigTechFull.find((row) => row.security === security);
+  if (!rows) return [];
+  const base = rows.closes[0];
+  return rows.closes.map((close) => Number(((close / base) * 100).toFixed(2)));
 }
 
 const stockData = {
@@ -152,11 +157,33 @@ const stockData = {
       tension: 0.18,
     },
     {
-      label: "恒生科技",
-      data: marketSeries("恒生科技"),
-      borderColor: palette.index,
-      backgroundColor: palette.index,
-      borderDash: [6, 5],
+      label: "阿里巴巴",
+      data: bigTechFullSeries("阿里巴巴"),
+      borderColor: palette.alibaba,
+      backgroundColor: palette.alibaba,
+      borderDash: [7, 5],
+      borderWidth: 2,
+      pointRadius: 1.5,
+      pointHoverRadius: 5,
+      tension: 0.18,
+    },
+    {
+      label: "腾讯",
+      data: bigTechFullSeries("腾讯"),
+      borderColor: palette.tencent,
+      backgroundColor: palette.tencent,
+      borderDash: [7, 5],
+      borderWidth: 2,
+      pointRadius: 1.5,
+      pointHoverRadius: 5,
+      tension: 0.18,
+    },
+    {
+      label: "百度",
+      data: bigTechFullSeries("百度"),
+      borderColor: palette.deepseek,
+      backgroundColor: palette.deepseek,
+      borderDash: [7, 5],
       borderWidth: 2,
       pointRadius: 1.5,
       pointHoverRadius: 5,
@@ -196,163 +223,77 @@ const stockOptions: ChartOptions<"line"> = {
       },
     },
     y: {
-      min: 45,
-      max: 250,
+      min: 40,
+      max: 230,
       grid: { color: palette.grid },
       title: { display: true, text: "收盘价指数" },
     },
   },
 };
 
-const eventWindowEvents: ChartEvent[] = [
-  { chartDate: "2026-07-16", eventDate: "2026-07-16", label: "K3发布", shortLabel: "K3发布", color: palette.kimi, row: 0 },
-  { chartDate: "2026-07-20", eventDate: "2026-07-19", label: "Qwen3.8预览", shortLabel: "Qwen3.8", color: palette.qwen, row: 2 },
-];
+const usCompareLabels = ["7月7日  K3发布前9天", "7月16日  K3发布日"];
 
-const bigTechLabels = siteData.bigTechTrend
-  .filter((row) => row.security === "阿里巴巴")
-  .map((row) => row.date);
-
-function bigTechSeries(security: "阿里巴巴" | "腾讯" | "百度") {
-  return siteData.bigTechTrend
+function usDaySeries(security: "纳斯达克综合" | "NVIDIA" | "存储股等权组合") {
+  return siteData.usDayCompare
     .filter((row) => row.security === security)
-    .map((row) => row.indexed_close);
+    .map((row) => row.daily_return_pct);
 }
-
-const bigTechEventPlugin = createEventMarkerPlugin(
-  "bigTechEvents",
-  bigTechLabels,
-  eventWindowEvents,
-);
-
-const bigTechData = {
-  labels: bigTechLabels,
-  datasets: [
-    {
-      label: "阿里巴巴",
-      data: bigTechSeries("阿里巴巴"),
-      borderColor: palette.alibaba,
-      backgroundColor: palette.alibaba,
-      borderWidth: 3,
-      pointRadius: 2.5,
-      pointHoverRadius: 6,
-      tension: 0.18,
-    },
-    {
-      label: "腾讯",
-      data: bigTechSeries("腾讯"),
-      borderColor: palette.tencent,
-      backgroundColor: palette.tencent,
-      borderWidth: 3,
-      pointRadius: 2.5,
-      pointHoverRadius: 6,
-      tension: 0.18,
-    },
-    {
-      label: "百度",
-      data: bigTechSeries("百度"),
-      borderColor: palette.baidu,
-      backgroundColor: palette.baidu,
-      borderWidth: 3,
-      pointRadius: 2.5,
-      pointHoverRadius: 6,
-      tension: 0.18,
-    },
-  ],
-};
-
-const bigTechOptions: ChartOptions<"line"> = {
-  responsive: true,
-  maintainAspectRatio: false,
-  layout: { padding: { top: 54 } },
-  interaction: { mode: "index", intersect: false },
-  plugins: {
-    legend: {
-      position: "top",
-      align: "start",
-      labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 18 },
-    },
-    tooltip: {
-      callbacks: {
-        title: (items) => items[0]?.label ?? "",
-        label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(1)}`,
-        footer: () => "2026年7月6日=100",
-      },
-    },
-  },
-  scales: {
-    x: {
-      grid: { display: false },
-      ticks: {
-        maxRotation: 0,
-        autoSkip: true,
-        maxTicksLimit: 6,
-        callback: (_, index) => bigTechLabels[index]?.slice(5).replace("-", "/") ?? "",
-      },
-    },
-    y: {
-      min: 92,
-      max: 125,
-      grid: { color: palette.grid },
-      ticks: { stepSize: 5 },
-      title: { display: true, text: "收盘价指数" },
-    },
-  },
-};
-
-const usLabels = siteData.usTrend
-  .filter((row) => row.security === "纳斯达克综合")
-  .map((row) => row.date);
-
-function usSeries(security: "纳斯达克综合" | "NVIDIA" | "存储股等权组合") {
-  return siteData.usTrend
-    .filter((row) => row.security === security)
-    .map((row) => row.indexed_close);
-}
-
-const usEventPlugin = createEventMarkerPlugin("usEvents", usLabels, eventWindowEvents);
 
 const usData = {
-  labels: usLabels,
+  labels: usCompareLabels,
   datasets: [
     {
       label: "纳斯达克综合",
-      data: usSeries("纳斯达克综合"),
-      borderColor: palette.index,
+      data: usDaySeries("纳斯达克综合"),
       backgroundColor: palette.index,
-      borderDash: [6, 5],
-      borderWidth: 2,
-      pointRadius: 2,
-      pointHoverRadius: 6,
-      tension: 0.18,
+      borderColor: palette.index,
+      borderWidth: 1,
+      borderRadius: 5,
     },
     {
       label: "NVIDIA",
-      data: usSeries("NVIDIA"),
-      borderColor: palette.gold,
+      data: usDaySeries("NVIDIA"),
       backgroundColor: palette.gold,
-      borderWidth: 3,
-      pointRadius: 2.5,
-      pointHoverRadius: 6,
-      tension: 0.18,
+      borderColor: palette.gold,
+      borderWidth: 1,
+      borderRadius: 5,
     },
     {
       label: "存储股等权组合",
-      data: usSeries("存储股等权组合"),
-      borderColor: palette.storage,
+      data: usDaySeries("存储股等权组合"),
       backgroundColor: palette.storage,
-      borderWidth: 3,
-      pointRadius: 2.5,
-      pointHoverRadius: 6,
-      tension: 0.18,
+      borderColor: palette.storage,
+      borderWidth: 1,
+      borderRadius: 5,
     },
   ],
 };
 
-const usOptions: ChartOptions<"line"> = {
+const usBarLabelPlugin: Plugin<"bar"> = {
+  id: "usBarLabels",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = '700 12px "PingFang SC", sans-serif';
+    ctx.textAlign = "center";
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      const meta = chart.getDatasetMeta(datasetIndex);
+      meta.data.forEach((element, index) => {
+        const value = Number(dataset.data[index]);
+        const bar = element as BarElement;
+        ctx.fillStyle = String(dataset.backgroundColor ?? palette.ink);
+        ctx.textBaseline = value < 0 ? "top" : "bottom";
+        ctx.fillText(`${value > 0 ? "+" : ""}${value.toFixed(1)}%`, bar.x, bar.y + (value < 0 ? 7 : -7));
+      });
+    });
+    ctx.restore();
+  },
+};
+
+const usOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
-  layout: { padding: { top: 54 } },
+  layout: { padding: { top: 24, bottom: 20 } },
   interaction: { mode: "index", intersect: false },
   plugins: {
     legend: {
@@ -363,27 +304,21 @@ const usOptions: ChartOptions<"line"> = {
     tooltip: {
       callbacks: {
         title: (items) => items[0]?.label ?? "",
-        label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(1)}`,
-        footer: () => "2026年7月6日=100",
+        label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(2)}%`,
       },
     },
   },
   scales: {
     x: {
       grid: { display: false },
-      ticks: {
-        maxRotation: 0,
-        autoSkip: true,
-        maxTicksLimit: 6,
-        callback: (_, index) => usLabels[index]?.slice(5).replace("-", "/") ?? "",
-      },
+      ticks: { maxRotation: 0, color: palette.ink, font: { weight: 650 } },
     },
     y: {
-      min: 78,
-      max: 112,
+      min: -11,
+      max: 2,
       grid: { color: palette.grid },
-      ticks: { stepSize: 5 },
-      title: { display: true, text: "收盘价指数" },
+      ticks: { callback: (value) => `${value}%` },
+      title: { display: true, text: "单日涨跌幅" },
     },
   },
 };
@@ -700,9 +635,9 @@ export default function Home() {
       <nav className="top-nav" aria-label="页面导航">
         <a className="brand" href="#top">MODEL RELEASE / MARKET REACTION</a>
         <div className="nav-links">
-          <a href="#timeline">纯模型股</a>
-          <a href="#big-tech">互联网大厂</a>
+          <a href="#timeline">国内股价</a>
           <a href="#compare">影响逻辑</a>
+          <a href="#routes">模型路线</a>
           <a href="#global">海外反应</a>
           <a href="#openrouter">调用量</a>
           <a href="#parameters">参数变化</a>
@@ -712,9 +647,9 @@ export default function Home() {
       <header className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow">GLM-5.2 × KIMI K3</p>
-          <h1>GLM利好集中在智谱，K3后两家纯模型股同步下跌</h1>
+          <h1>纯模型股对GLM和K3更敏感，美股影响仍无法单独计量</h1>
           <p className="hero-lede">
-            K3的影响范围更广，智谱跌幅同时受到解禁和配售影响
+            纯模型股峰谷区间超过100点，阿里、腾讯和百度不超过25点；美股两次回撤都集中在存储股
           </p>
           <div className="hero-actions">
             <a className="primary-button" href="#timeline">进入事件时间线</a>
@@ -725,22 +660,22 @@ export default function Home() {
           <div className="story-step">
             <span>01</span>
             <div>
-              <strong>GLM形成公司利好</strong>
-              <p>模型进展直接映射到智谱，MiniMax没有同步上涨</p>
+              <strong>先看五家公司同尺股价</strong>
+              <p>GLM的上涨集中在智谱，K3发布后的下跌覆盖两家纯模型股</p>
             </div>
           </div>
           <div className="story-step">
             <span>02</span>
             <div>
-              <strong>K3形成共同参照</strong>
-              <p>两家纯模型股同步下跌，互联网大厂随后修复</p>
+              <strong>再看五条模型路线</strong>
+              <p>统一比较重点任务和公开依据，不把开放权重当成路线</p>
             </div>
           </div>
           <div className="story-step">
             <span>03</span>
             <div>
-              <strong>海外归因需要拆开</strong>
-              <p>存储股回撤领先，K3是同期叙事因素之一</p>
+              <strong>最后拆开美股归因</strong>
+              <p>存储板块自身调整是共同因素，K3只与第二次回撤同日出现</p>
             </div>
           </div>
         </div>
@@ -748,98 +683,86 @@ export default function Home() {
 
       <section className="page-section" id="timeline">
         <SectionHead
-          eyebrow="01 / PURE MODEL STOCKS"
-          title="GLM先把上涨集中到智谱，K3随后让两家纯模型股一起下跌"
-          note="模型发布、权重开放和股票供给事件直接标在股价路径中"
+          eyebrow="01 / CHINA LISTED COMPANIES"
+          title="纯模型股峰谷区间超过100点，互联网大厂不超过25点"
+          note="智谱、MiniMax、阿里、腾讯和百度均以6月12日为100，使用同一时间轴和纵轴"
         />
         <div className="chart-card stock-card">
           <div className="stock-chart-wrap">
             <Line data={stockData} options={stockOptions} plugins={[stockEventPlugin]} />
           </div>
           <p className="chart-caption">
-            周末披露映射至下一交易日，7月窗口同时包含解禁和配售，因此不能把全部跌幅归因于K3
-          </p>
-        </div>
-      </section>
-
-      <section className="page-section split-section" id="big-tech">
-        <SectionHead
-          eyebrow="02 / CHINA BIG TECH"
-          title="三家互联网大厂在K3后回落，7月20日同步修复"
-          note="阿里、腾讯和百度统一以7月6日为100，图中标出K3与Qwen3.8"
-        />
-        <div className="chart-card stock-card">
-          <div className="stock-chart-wrap compact-chart-wrap">
-            <Line data={bigTechData} options={bigTechOptions} plugins={[bigTechEventPlugin]} />
-          </div>
-          <div className="market-facts" aria-label="7月20日涨跌幅">
-            <span><strong>阿里</strong> +3.7%</span>
-            <span><strong>腾讯</strong> +3.5%</span>
-            <span><strong>百度</strong> +2.5%</span>
-          </div>
-          <p className="chart-caption">
-            7月20日三家公司一起上涨，阿里的单日涨幅无法单独识别为Qwen3.8影响
+            实线为纯模型公司，虚线为互联网大厂；周末事件映射至下一交易日，标注只表示时间位置
           </p>
         </div>
       </section>
 
       <section className="page-section explanation-section" id="compare">
         <SectionHead
-          eyebrow="03 / WHY IT CHANGED"
-          title="GLM是智谱的公司事件，K3成为两家纯模型公司的共同参照"
+          eyebrow="02 / HOW TO READ THE MARKET MOVE"
+          title="GLM反应集中在智谱，K3发布后的下跌覆盖智谱和MiniMax"
+          note="按影响范围比较，K3更广；净影响仍无法从股价中单独识别"
         />
         <div className="reason-grid">
           <article>
             <span className="reason-number">01</span>
-            <h3>GLM只映射到智谱</h3>
-            <p>GLM产品开放和权重开源属于智谱自身进展，直接进入智谱的公司预期</p>
+            <h3>GLM属于智谱公司事件</h3>
+            <p>产品开放和权重发布都由智谱完成，同期MiniMax没有走出相同的上涨路径</p>
           </article>
           <article>
             <span className="reason-number">02</span>
-            <h3>K3改变同业比较</h3>
-            <p>K3提供新的能力和价格基准，智谱与MiniMax同步下跌支持竞争参照扩散到纯模型公司</p>
+            <h3>K3带来跨公司的比较</h3>
+            <p>K3发布后，智谱与MiniMax同步下跌，竞争叙事的覆盖范围比GLM更广</p>
           </article>
           <article>
             <span className="reason-number">03</span>
-            <h3>智谱叠加股票供给</h3>
-            <p>解禁与配售先于K3发生，智谱跌幅包含竞争重估和流通盘扩大两类压力</p>
+            <h3>智谱同时发生股票供给事件</h3>
+            <p>解禁与配售先于K3发生，智谱的跌幅不能全部算作模型竞争影响</p>
           </article>
         </div>
+      </section>
 
-        <div className="route-panel">
-          <div className="route-intro">
-            <p className="eyebrow">MODEL ROUTES</p>
-            <h3>五家公司已经走出不同路线</h3>
+      <section className="page-section route-section" id="routes">
+        <SectionHead
+          eyebrow="03 / MODEL ROUTES"
+          title="重点任务区分五家路线，开放权重不构成差异"
+          note="全部使用同一套字段，只比较重点任务和官方公开依据"
+        />
+        <div className="route-table" role="table" aria-label="五家模型路线比较">
+          <div className="route-table-head" role="row">
+            <span role="columnheader">模型</span>
+            <span role="columnheader">重点任务</span>
+            <span role="columnheader">公开依据</span>
           </div>
-          <div className="route-list">
-            {siteData.paths.map((item) => (
-              <article key={item.model_family}>
+          {siteData.paths.map((item) => (
+            <article key={item.model_family} role="row">
+              <div role="cell">
                 <strong>{item.model_family}</strong>
-                <p>{item.simple_position}</p>
-                <span>{item.distribution}</span>
-              </article>
-            ))}
-          </div>
+                <span>{item.representative}</span>
+              </div>
+              <h3 role="cell">{item.focus}</h3>
+              <p role="cell">{item.public_evidence}</p>
+            </article>
+          ))}
         </div>
       </section>
 
       <section className="page-section" id="global">
         <SectionHead
           eyebrow="04 / US MARKET ATTRIBUTION"
-          title="存储股在K3发布前已经下跌，7月16日又跌9.1%"
-          note="用纳指、NVIDIA和存储股组合区分大盘、芯片龙头与存储板块"
+          title="存储股在K3发布前已跌6.6%，发布日再跌9.1%"
+          note="比较两次单日涨跌，区分大盘、芯片龙头和存储板块"
         />
         <div className="chart-card us-card">
           <div className="us-chart-wrap">
-            <Line data={usData} options={usOptions} plugins={[usEventPlugin]} />
+            <Bar data={usData} options={usOptions} plugins={[usBarLabelPlugin]} />
           </div>
-          <div className="market-facts" aria-label="7月16日涨跌幅">
-            <span><strong>存储股组合</strong> -9.1%</span>
-            <span><strong>NVIDIA</strong> -2.4%</span>
-            <span><strong>纳指</strong> -1.5%</span>
+          <div className="attribution-result">
+            <strong>当前价格能够支持的判断</strong>
+            <p>存储板块自身调整是两次回撤的共同因素；K3可能放大7月16日的AI估值担忧，独立影响无法量化</p>
           </div>
           <p className="chart-caption">
-            存储组合由Micron、SanDisk和Western Digital各自归一后等权计算；7月7日同类股票已经出现下跌，K3被媒体列为7月17日的同期因素之一，现有价格路径无法识别K3的独立影响
+            存储组合为Micron、SanDisk和Western Digital的单日收益等权平均；7月7日没有K3发布事件
           </p>
         </div>
       </section>
@@ -892,7 +815,10 @@ export default function Home() {
           <summary>查看来源与口径</summary>
           <div className="source-links">
             <a href="https://docs.bigmodel.cn/cn/update/new-releases" target="_blank" rel="noreferrer">GLM发布记录</a>
-            <a href="https://www.kimi.com/blog/kimi-k3" target="_blank" rel="noreferrer">Kimi K3官方博客</a>
+            <a href="https://z.ai/blog/glm-5.2" target="_blank" rel="noreferrer">GLM-5.2官方说明</a>
+            <a href="https://www.kimi.com/fr-fr/blog/kimi-k3" target="_blank" rel="noreferrer">Kimi K3官方博客</a>
+            <a href="https://www.kimi.com/resources/kimi-code-introduction" target="_blank" rel="noreferrer">Kimi Code官方说明</a>
+            <a href="https://www.minimax.io/models/text/m3" target="_blank" rel="noreferrer">MiniMax M3官方说明</a>
             <a href="https://openrouter.ai/rankings" target="_blank" rel="noreferrer">OpenRouter周调用排行</a>
             <a href="https://apnews.com/article/e1c646be279423406586c67c79e738e4" target="_blank" rel="noreferrer">7月16日美股收盘报道</a>
             <a href="https://apnews.com/article/65449e9565fba441a617f9517e097f5a" target="_blank" rel="noreferrer">7月17日美股与K3报道</a>

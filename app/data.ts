@@ -643,6 +643,28 @@ export const siteData = {
     { "date": "2026-07-17", "security": "百度", "close": 106.50, "indexed_close": 96.38 },
     { "date": "2026-07-20", "security": "百度", "close": 109.20, "indexed_close": 98.82 }
   ],
+  "bigTechFull": [
+    {
+      "security": "阿里巴巴",
+      "closes": [110.2, 109.3, 107, 106.9, 104.9, 102.9, 98.95, 99.4, 95, 89.5, 93, 92.85, 94.5, 94.1, 95.95, 95.8, 107.5, 108, 110.2, 110.7, 110.8, 113.4, 116.9, 112.6, 116.8]
+    },
+    {
+      "security": "腾讯",
+      "closes": [463.6, 459.6, 447.4, 445.4, 440.2, 433, 414.8, 428.8, 421.4, 411.8, 420.2, 429.8, 430.2, 431.2, 452, 461.2, 478.8, 469.6, 460.2, 457.6, 456.2, 474, 484, 461.6, 477.8]
+    },
+    {
+      "security": "百度",
+      "closes": [115.6, 114.7, 110.7, 112.2, 111.7, 108.7, 104.7, 107.1, 103.4, 98.75, 104.3, 109.6, 110, 110.9, 110.5, 110.6, 117.6, 114.4, 115.4, 114.3, 106, 107.5, 110.3, 106.5, 109.2]
+    }
+  ],
+  "usDayCompare": [
+    { "date": "2026-07-07", "event": "K3发布前9天", "security": "纳斯达克综合", "daily_return_pct": -1.16 },
+    { "date": "2026-07-07", "event": "K3发布前9天", "security": "NVIDIA", "daily_return_pct": 0.71 },
+    { "date": "2026-07-07", "event": "K3发布前9天", "security": "存储股等权组合", "daily_return_pct": -6.61 },
+    { "date": "2026-07-16", "event": "K3发布日", "security": "纳斯达克综合", "daily_return_pct": -1.47 },
+    { "date": "2026-07-16", "event": "K3发布日", "security": "NVIDIA", "daily_return_pct": -2.4 },
+    { "date": "2026-07-16", "event": "K3发布日", "security": "存储股等权组合", "daily_return_pct": -9.14 }
+  ],
   "usTrend": [
     { "date": "2026-07-06", "security": "纳斯达克综合", "close": 26121.16, "indexed_close": 100 },
     { "date": "2026-07-07", "security": "纳斯达克综合", "close": 25818.69, "indexed_close": 98.84 },
@@ -834,33 +856,33 @@ export const siteData = {
   "paths": [
     {
       "model_family": "GLM",
-      "simple_position": "企业与私有化部署见长，同时向代码和长程智能体追赶",
-      "distribution": "上市主体、云服务、开源权重",
-      "next_test": "开发者留存能否转成API和企业收入"
+      "representative": "GLM-5.2",
+      "focus": "长程工程任务",
+      "public_evidence": "1M文本上下文，重点训练大型实现、自动化研究、性能优化和复杂调试"
     },
     {
       "model_family": "Kimi",
-      "simple_position": "超长上下文、前端代码、原生多模态和长程智能体更突出",
-      "distribution": "Kimi产品、API、即将开放的权重",
-      "next_test": "容量释放后能否保持高调用和高付费"
+      "representative": "Kimi K3",
+      "focus": "代码仓库与长程Agent",
+      "public_evidence": "1M上下文和原生视觉，Kimi Code读取整个代码仓库并执行多步任务，K3还服务Agent Swarm"
     },
     {
       "model_family": "Qwen",
-      "simple_position": "综合推理与多模态覆盖最广，依靠阿里云和低价模型矩阵扩散",
-      "distribution": "阿里云、Qoder、开源模型族",
-      "next_test": "3.8-Max正式版能否把预览热度转成企业调用"
+      "representative": "Qwen3.8-Max Preview",
+      "focus": "综合推理与模型分档",
+      "public_evidence": "Max Preview支持1M上下文、思考和函数调用，Qwen同时保留Max、Plus、Flash和开源小模型"
     },
     {
       "model_family": "DeepSeek",
-      "simple_position": "以稀疏效率和低价格改写成本下限，保持开放推理与代码优势",
-      "distribution": "自有API、开放权重、全球开发者生态",
-      "next_test": "V4正式版能否再次形成价格与能力双冲击"
+      "representative": "DeepSeek V4",
+      "focus": "低激活参数与低成本",
+      "public_evidence": "Pro每次激活49B，Flash激活13B，两档均支持1M上下文，用规模分档控制速度和价格"
     },
     {
       "model_family": "MiniMax",
-      "simple_position": "原生多模态、视频音频和电脑操作并行，兼顾代码智能体",
-      "distribution": "全球消费产品、API、开放权重",
-      "next_test": "M3商业化与传闻中的M3-Pro能否拉开差异"
+      "representative": "MiniMax M3",
+      "focus": "视频理解与电脑操作",
+      "public_evidence": "支持文本、图像和视频输入，1M上下文，并能直接操作桌面应用"
     }
   ]
 } as const;

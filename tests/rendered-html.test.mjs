@@ -30,14 +30,14 @@ test("server-renders the full market analysis", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>GLM-5\.2与Kimi K3市场反应<\/title>/i);
-  assert.match(html, /GLM利好集中在智谱，K3后两家纯模型股同步下跌/);
+  assert.match(html, /纯模型股对GLM和K3更敏感/);
   assert.match(html, /id="timeline"/);
-  assert.match(html, /id="big-tech"/);
+  assert.match(html, /id="routes"/);
   assert.match(html, /id="global"/);
   assert.match(html, /id="openrouter"/);
   assert.match(html, /id="parameters"/);
   assert.match(html, /OpenRouter近7日全球第一为腾讯HY3/);
-  assert.match(html, /存储股在K3发布前已经下跌/);
+  assert.match(html, /存储股在K3发布前已跌6.6%/);
 });
 
 test("keeps comparison data and source links in the published page", async () => {
@@ -46,7 +46,8 @@ test("keeps comparison data and source links in the published page", async () =>
     readFile(new URL("../app/data.ts", import.meta.url), "utf8"),
   ]);
 
-  assert.match(data, /"bigTechTrend"/);
+  assert.match(data, /"bigTechFull"/);
+  assert.match(data, /"usDayCompare"/);
   assert.match(data, /"存储股等权组合"/);
   assert.match(data, /"routerWeekly"/);
   assert.match(data, /"腾讯 HY3 免费版"/);
