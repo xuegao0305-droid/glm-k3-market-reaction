@@ -176,6 +176,13 @@ export const siteData = {
       "volume": 11378920
     },
     {
+      "date": "2026-07-21",
+      "company": "智谱AI",
+      "indexed_close": 111.12,
+      "close": 1219,
+      "volume": 13203053
+    },
+    {
       "date": "2026-06-12",
       "company": "MiniMax",
       "indexed_close": 100,
@@ -351,6 +358,13 @@ export const siteData = {
       "volume": 5530027
     },
     {
+      "date": "2026-07-21",
+      "company": "MiniMax",
+      "indexed_close": 56.16,
+      "close": 222.4,
+      "volume": 8803115
+    },
+    {
       "date": "2026-06-12",
       "company": "恒生科技",
       "indexed_close": 100,
@@ -524,6 +538,13 @@ export const siteData = {
       "indexed_close": 101,
       "close": 4752.15,
       "volume": 85644554433
+    },
+    {
+      "date": "2026-07-21",
+      "company": "恒生科技",
+      "indexed_close": 102.33,
+      "close": 4814.83,
+      "volume": 88254058496
     }
   ],
   "impactCompare": [
@@ -620,6 +641,7 @@ export const siteData = {
     { "date": "2026-07-16", "security": "阿里巴巴", "close": 116.90, "indexed_close": 121.83 },
     { "date": "2026-07-17", "security": "阿里巴巴", "close": 112.60, "indexed_close": 117.35 },
     { "date": "2026-07-20", "security": "阿里巴巴", "close": 116.80, "indexed_close": 121.73 },
+    { "date": "2026-07-21", "security": "阿里巴巴", "close": 117.00, "indexed_close": 121.94 },
     { "date": "2026-07-06", "security": "腾讯", "close": 452.00, "indexed_close": 100 },
     { "date": "2026-07-07", "security": "腾讯", "close": 461.20, "indexed_close": 102.04 },
     { "date": "2026-07-08", "security": "腾讯", "close": 478.80, "indexed_close": 105.93 },
@@ -631,6 +653,7 @@ export const siteData = {
     { "date": "2026-07-16", "security": "腾讯", "close": 484.00, "indexed_close": 107.08 },
     { "date": "2026-07-17", "security": "腾讯", "close": 461.60, "indexed_close": 102.12 },
     { "date": "2026-07-20", "security": "腾讯", "close": 477.80, "indexed_close": 105.71 },
+    { "date": "2026-07-21", "security": "腾讯", "close": 474.00, "indexed_close": 104.87 },
     { "date": "2026-07-06", "security": "百度", "close": 110.50, "indexed_close": 100 },
     { "date": "2026-07-07", "security": "百度", "close": 110.60, "indexed_close": 100.09 },
     { "date": "2026-07-08", "security": "百度", "close": 117.60, "indexed_close": 106.43 },
@@ -641,20 +664,21 @@ export const siteData = {
     { "date": "2026-07-15", "security": "百度", "close": 107.50, "indexed_close": 97.29 },
     { "date": "2026-07-16", "security": "百度", "close": 110.30, "indexed_close": 99.82 },
     { "date": "2026-07-17", "security": "百度", "close": 106.50, "indexed_close": 96.38 },
-    { "date": "2026-07-20", "security": "百度", "close": 109.20, "indexed_close": 98.82 }
+    { "date": "2026-07-20", "security": "百度", "close": 109.20, "indexed_close": 98.82 },
+    { "date": "2026-07-21", "security": "百度", "close": 107.20, "indexed_close": 97.01 }
   ],
   "bigTechFull": [
     {
       "security": "阿里巴巴",
-      "closes": [110.2, 109.3, 107, 106.9, 104.9, 102.9, 98.95, 99.4, 95, 89.5, 93, 92.85, 94.5, 94.1, 95.95, 95.8, 107.5, 108, 110.2, 110.7, 110.8, 113.4, 116.9, 112.6, 116.8]
+      "closes": [110.2, 109.3, 107, 106.9, 104.9, 102.9, 98.95, 99.4, 95, 89.5, 93, 92.85, 94.5, 94.1, 95.95, 95.8, 107.5, 108, 110.2, 110.7, 110.8, 113.4, 116.9, 112.6, 116.8, 117]
     },
     {
       "security": "腾讯",
-      "closes": [463.6, 459.6, 447.4, 445.4, 440.2, 433, 414.8, 428.8, 421.4, 411.8, 420.2, 429.8, 430.2, 431.2, 452, 461.2, 478.8, 469.6, 460.2, 457.6, 456.2, 474, 484, 461.6, 477.8]
+      "closes": [463.6, 459.6, 447.4, 445.4, 440.2, 433, 414.8, 428.8, 421.4, 411.8, 420.2, 429.8, 430.2, 431.2, 452, 461.2, 478.8, 469.6, 460.2, 457.6, 456.2, 474, 484, 461.6, 477.8, 474]
     },
     {
       "security": "百度",
-      "closes": [115.6, 114.7, 110.7, 112.2, 111.7, 108.7, 104.7, 107.1, 103.4, 98.75, 104.3, 109.6, 110, 110.9, 110.5, 110.6, 117.6, 114.4, 115.4, 114.3, 106, 107.5, 110.3, 106.5, 109.2]
+      "closes": [115.6, 114.7, 110.7, 112.2, 111.7, 108.7, 104.7, 107.1, 103.4, 98.75, 104.3, 109.6, 110, 110.9, 110.5, 110.6, 117.6, 114.4, 115.4, 114.3, 106, 107.5, 110.3, 106.5, 109.2, 107.2]
     }
   ],
   "usDayCompare": [
@@ -854,70 +878,88 @@ export const siteData = {
   ],
   "apiPricing": [
     {
-      "model": "Kimi K3",
       "provider": "Kimi",
-      "input_usd_per_mtok": 3,
-      "cache_usd_per_mtok": 0.3,
-      "output_usd_per_mtok": 15,
-      "aa_score": 57,
-      "aa_cost_per_task_usd": 0.9541,
-      "price_note": "1M上下文，单一价格档",
-      "highlight": "可比项最高"
+      "previous_model": "Kimi K2.6",
+      "previous_input_usd_per_mtok": 0.95,
+      "previous_cache_usd_per_mtok": 0.16,
+      "previous_output_usd_per_mtok": 4,
+      "current_model": "Kimi K3",
+      "current_input_usd_per_mtok": 3,
+      "current_cache_usd_per_mtok": 0.3,
+      "current_output_usd_per_mtok": 15,
+      "change_headline": "输出价升至3.75倍",
+      "change_detail": "输入价升至3.16倍，缓存命中价升至1.88倍",
+      "highlight": "涨幅最大"
     },
     {
-      "model": "GLM-5.2",
       "provider": "Z.AI",
-      "input_usd_per_mtok": 1.4,
-      "cache_usd_per_mtok": 0.26,
-      "output_usd_per_mtok": 4.4,
-      "aa_score": 51,
-      "aa_cost_per_task_usd": 0.4683,
-      "price_note": "1M上下文，缓存存储限时免费",
+      "previous_model": "GLM-5.1",
+      "previous_input_usd_per_mtok": 1.4,
+      "previous_cache_usd_per_mtok": 0.26,
+      "previous_output_usd_per_mtok": 4.4,
+      "current_model": "GLM-5.2",
+      "current_input_usd_per_mtok": 1.4,
+      "current_cache_usd_per_mtok": 0.26,
+      "current_output_usd_per_mtok": 4.4,
+      "change_headline": "价格不变",
+      "change_detail": "输入、缓存命中和输出价均与GLM-5.1相同",
       "highlight": ""
     },
     {
-      "model": "MiniMax M3",
       "provider": "MiniMax",
-      "input_usd_per_mtok": 0.3,
-      "cache_usd_per_mtok": 0.06,
-      "output_usd_per_mtok": 1.2,
-      "aa_score": 44,
-      "aa_cost_per_task_usd": 0.1246,
-      "price_note": "不超过512K的页面五折价，超长上下文档翻倍",
+      "previous_model": "MiniMax M2.7",
+      "previous_input_usd_per_mtok": 0.3,
+      "previous_cache_usd_per_mtok": 0.06,
+      "previous_output_usd_per_mtok": 1.2,
+      "current_model": "MiniMax M3",
+      "current_input_usd_per_mtok": 0.3,
+      "current_cache_usd_per_mtok": 0.06,
+      "current_output_usd_per_mtok": 1.2,
+      "change_headline": "标准价不变",
+      "change_detail": "M3不超过512K输入时与M2.7标准版同价",
       "highlight": ""
     },
     {
-      "model": "DeepSeek V4 Pro",
       "provider": "DeepSeek",
-      "input_usd_per_mtok": 0.435,
-      "cache_usd_per_mtok": 0.003625,
-      "output_usd_per_mtok": 0.87,
-      "aa_score": 44,
-      "aa_cost_per_task_usd": 0.04484,
-      "price_note": "1M上下文，Max推理档参与AA评测",
-      "highlight": ""
+      "previous_model": "DeepSeek V3.2",
+      "previous_input_usd_per_mtok": 0.28,
+      "previous_cache_usd_per_mtok": 0.028,
+      "previous_output_usd_per_mtok": 0.42,
+      "current_model": "DeepSeek V4 Pro",
+      "current_input_usd_per_mtok": 0.435,
+      "current_cache_usd_per_mtok": 0.003625,
+      "current_output_usd_per_mtok": 0.87,
+      "change_headline": "输出价升至2.07倍",
+      "change_detail": "输入价上涨55%，缓存命中价下降87%",
+      "highlight": "高性能档涨价"
     },
     {
-      "model": "DeepSeek V4 Flash",
       "provider": "DeepSeek",
-      "input_usd_per_mtok": 0.14,
-      "cache_usd_per_mtok": 0.0028,
-      "output_usd_per_mtok": 0.28,
-      "aa_score": 40,
-      "aa_cost_per_task_usd": 0.02228,
-      "price_note": "1M上下文，Max推理档参与AA评测",
-      "highlight": "最低价"
+      "previous_model": "DeepSeek V3.2",
+      "previous_input_usd_per_mtok": 0.28,
+      "previous_cache_usd_per_mtok": 0.028,
+      "previous_output_usd_per_mtok": 0.42,
+      "current_model": "DeepSeek V4 Flash",
+      "current_input_usd_per_mtok": 0.14,
+      "current_cache_usd_per_mtok": 0.0028,
+      "current_output_usd_per_mtok": 0.28,
+      "change_headline": "输入价下降50%",
+      "change_detail": "输出价下降33%，缓存命中价下降90%",
+      "highlight": "低价档降价"
     },
     {
-      "model": "Qwen3.8 Max Preview",
       "provider": "Qwen Cloud",
-      "input_usd_per_mtok": null,
-      "cache_usd_per_mtok": null,
-      "output_usd_per_mtok": null,
-      "aa_score": null,
-      "aa_cost_per_task_usd": null,
-      "price_note": "预览期仅Token Plan，个人限时每月$6、$18、$68",
-      "highlight": "待定价"
+      "previous_model": "Qwen3.7 Max",
+      "previous_input_usd_per_mtok": 2.5,
+      "previous_cache_usd_per_mtok": 0.5,
+      "previous_output_usd_per_mtok": 7.5,
+      "current_model": "Qwen3.8 Max Preview",
+      "current_input_usd_per_mtok": null,
+      "current_cache_usd_per_mtok": null,
+      "current_output_usd_per_mtok": null,
+      "change_headline": "尚不能比较",
+      "change_detail": "预览版尚未公布按量价，当前只公开Credits订阅",
+      "highlight": "待公布"
     }
   ],
   "paths": [

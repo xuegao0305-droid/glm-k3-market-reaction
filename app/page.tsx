@@ -40,6 +40,8 @@ const palette = {
   minimax: "#7355a5",
   qwen: "#7355a5",
   deepseek: "#238578",
+  openai: "#157a6e",
+  anthropic: "#a56545",
   gold: "#bd842b",
   light: "#a7adb6",
   pale: "#d5d8de",
@@ -128,10 +130,12 @@ function SectionHead({
 }
 
 const capabilityRows = [
-  { label: "6月初  Qwen3.7 Max", score: 46, color: palette.qwen },
-  { label: "6月17日  GLM-5.2", score: 51, color: palette.glm },
-  { label: "7月16日  Kimi K3", score: 57, color: palette.kimi },
-  { label: "7月17日  全球第一", score: 60, color: palette.ink },
+  { label: "Claude Fable 5*", score: 60, color: palette.ink },
+  { label: "GPT-5.6 Sol", score: 59, color: palette.openai },
+  { label: "Kimi K3", score: 57, color: palette.kimi },
+  { label: "Claude Opus 4.8", score: 56, color: palette.anthropic },
+  { label: "GLM-5.2", score: 51, color: palette.glm },
+  { label: "Qwen3.7 Max", score: 46, color: palette.qwen },
 ];
 
 const capabilityData = {
@@ -198,12 +202,7 @@ const apiPriceFormatter = new Intl.NumberFormat("en-US", {
 });
 
 function formatApiPrice(value: number | null) {
-  return value === null ? "—" : `$${apiPriceFormatter.format(value)}`;
-}
-
-function formatTaskCost(value: number | null) {
-  if (value === null) return "暂无同口径成本";
-  return `$${value < 0.1 ? value.toFixed(3) : value.toFixed(2)}/任务`;
+  return value === null ? "未单列" : `$${apiPriceFormatter.format(value)}`;
 }
 
 const selectedRouterRows = siteData.routerWeekly.filter((row) =>
@@ -309,6 +308,8 @@ const stockLabels = siteData.marketTrend
   .filter((row) => row.company === "智谱AI")
   .map((row) => row.date);
 
+const stockTickIndexes = new Set([0, 4, 8, 12, 16, 20, stockLabels.length - 1]);
+
 const stockEvents: ChartEvent[] = [
   { chartDate: "2026-06-15", eventDate: "2026-06-13", label: "GLM产品开放", shortLabel: "GLM开放", color: palette.glm, row: 0 },
   { chartDate: "2026-06-17", eventDate: "2026-06-17", label: "权重发布", shortLabel: "权重发布", color: palette.glm, row: 2 },
@@ -393,9 +394,13 @@ const stockOptions: ChartOptions<"line"> = {
       grid: { display: false },
       ticks: {
         maxRotation: 0,
-        autoSkip: true,
-        maxTicksLimit: 7,
-        callback: (_, index) => stockLabels[index]?.slice(5).replace("-", "/") ?? "",
+        autoSkip: false,
+        callback: (value) => {
+          const stockIndex = Number(value);
+          return stockTickIndexes.has(stockIndex)
+            ? stockLabels[stockIndex]?.slice(5).replace("-", "/") ?? ""
+            : "";
+        },
       },
     },
     y: {
@@ -677,65 +682,70 @@ export default function Home() {
       <section className="page-section" id="capability">
         <SectionHead
           eyebrow="01 / CAPABILITY FRONTIER"
-          title="GLM先跨过50分，K3随后逼近全球第一"
-          note="同一评测中，GLM较Qwen3.7 Max提高5分，K3再提高6分，能力进步在29天内连续发生两次"
+          title="K3进入全球前四，GLM仍是最高分开放权重模型"
+          note="六款模型使用同一版独立评测，同一模型取最高公开推理档，分数可以直接比较"
           source="来源  Artificial Analysis Intelligence Index v4.1  2026年7月22日"
         />
         <div className="chart-card capability-card">
           <div className="capability-chart-wrap">
             <Bar data={capabilityData} options={capabilityOptions} plugins={[capabilityLabelPlugin]} />
           </div>
-          <div className="capability-foot">
-            <span><strong>2 / 6</strong> 超过50分的实验室来自中国</span>
-            <span><strong>57 / 60</strong> K3与全球第一只差3分</span>
-            <span><strong>$0.95</strong> K3每项任务成本，全球第一为$2.75</span>
+          <div className="pending-score">
+            <span>Qwen3.8 Max Preview</span>
+            <strong>待评分</strong>
+            <small>截至2026年7月22日15:23，Artificial Analysis尚未公布同口径结果</small>
           </div>
-          <p className="capability-method">AA v4.1只评估英文文本能力，Qwen3.8 Max Preview截至2026年7月22日14:40尚未评分</p>
+          <p className="capability-method">* Claude Fable 5包含Opus 4.8回退，其余模型取最高公开推理档  分数采用Artificial Analysis Intelligence Index v4.1，只评估英文文本任务</p>
         </div>
       </section>
 
       <section className="page-section pricing-section" id="pricing">
         <SectionHead
           eyebrow="02 / PRICE AND DEPLOYMENT"
-          title="K3在五款可比国产模型中价格最高，AA每任务成本约为GLM的2倍"
-          note="官方输出价显示费率，AA每任务成本计入同一套任务实际消耗的输入、缓存、推理和回答Token，两种口径得出相同方向"
-          source="来源  各厂商官方定价页、Artificial Analysis v4.1、NVIDIA与OCP公开规格  2026年7月22日"
+          title="K3输出价升至上一期的3.75倍，GLM和MiniMax保持原价，DeepSeek分成高低两档"
+          note="每一行只比较同一厂商的相邻主线模型，统一使用美元/百万Token"
+          source="来源  各厂商官方定价页、NVIDIA与OCP公开规格  2026年7月22日"
         />
 
-        <div className="pricing-table" role="table" aria-label="中国前沿模型API价格与实测任务成本">
+        <div className="pricing-table" role="table" aria-label="中国前沿模型新旧两代API价格比较">
           <div className="pricing-table-head" role="row">
-            <span role="columnheader">模型</span>
-            <span role="columnheader">官方API价  美元/百万Token</span>
-            <span role="columnheader">AA能力与每任务成本</span>
-            <span role="columnheader">价格口径</span>
+            <span role="columnheader">厂商</span>
+            <span role="columnheader">上一期模型</span>
+            <span role="columnheader">新模型</span>
+            <span role="columnheader">价格变化</span>
           </div>
           {siteData.apiPricing.map((row) => (
-            <article className={row.model === "Kimi K3" ? "pricing-row pricing-featured" : "pricing-row"} key={row.model} role="row">
+            <article className={row.current_model === "Kimi K3" ? "pricing-row pricing-featured" : "pricing-row"} key={row.current_model} role="row">
               <div className="pricing-model" role="cell">
-                <span>{row.provider}</span>
-                <strong>{row.model}</strong>
+                <strong>{row.provider}</strong>
                 {row.highlight ? <b>{row.highlight}</b> : null}
               </div>
-              <div className="mobile-field" role="cell">
-                <small>官方API价  美元/百万Token</small>
-                {row.input_usd_per_mtok === null ? (
-                  <div className="unpriced">暂无按Token现付价</div>
+              <div className="mobile-field price-period" role="cell">
+                <small>上一期模型</small>
+                <strong>{row.previous_model}</strong>
+                <dl className="token-prices">
+                  <div><dt>输入</dt><dd>{formatApiPrice(row.previous_input_usd_per_mtok)}</dd></div>
+                  <div><dt>缓存</dt><dd>{formatApiPrice(row.previous_cache_usd_per_mtok)}</dd></div>
+                  <div><dt>输出</dt><dd>{formatApiPrice(row.previous_output_usd_per_mtok)}</dd></div>
+                </dl>
+              </div>
+              <div className="mobile-field price-period current-period" role="cell">
+                <small>新模型</small>
+                <strong>{row.current_model}</strong>
+                {row.current_input_usd_per_mtok === null ? (
+                  <div className="unpriced">按量价尚未公布</div>
                 ) : (
                   <dl className="token-prices">
-                    <div><dt>输入</dt><dd>{formatApiPrice(row.input_usd_per_mtok)}</dd></div>
-                    <div><dt>缓存</dt><dd>{formatApiPrice(row.cache_usd_per_mtok)}</dd></div>
-                    <div><dt>输出</dt><dd>{formatApiPrice(row.output_usd_per_mtok)}</dd></div>
+                    <div><dt>输入</dt><dd>{formatApiPrice(row.current_input_usd_per_mtok)}</dd></div>
+                    <div><dt>缓存</dt><dd>{formatApiPrice(row.current_cache_usd_per_mtok)}</dd></div>
+                    <div><dt>输出</dt><dd>{formatApiPrice(row.current_output_usd_per_mtok)}</dd></div>
                   </dl>
                 )}
               </div>
-              <div className="mobile-field aa-cost" role="cell">
-                <small>AA能力与每任务成本</small>
-                <strong>{row.aa_score === null ? "待评" : `${row.aa_score}分`}</strong>
-                <span>{formatTaskCost(row.aa_cost_per_task_usd)}</span>
-              </div>
-              <div className="mobile-field price-note" role="cell">
-                <small>价格口径</small>
-                <p>{row.price_note}</p>
+              <div className="mobile-field price-change" role="cell">
+                <small>价格变化</small>
+                <strong>{row.change_headline}</strong>
+                <span>{row.change_detail}</span>
               </div>
             </article>
           ))}
@@ -764,7 +774,7 @@ export default function Home() {
           </div>
         </aside>
 
-        <p className="pricing-method">AA每任务成本是Intelligence Index任务的加权平均实测成本，不代表任意用户任务的固定账单  MiniMax展示不超过512K上下文的页面五折价  Qwen3.8当前只有动态Credits订阅，无法换算为每百万Token</p>
+        <p className="pricing-method">Kimi以上一期通用旗舰K2.6为基准，未采用代码专项模型K2.7 Code  MiniMax使用不超过512K输入的标准价  DeepSeek V4使用7月22日现价  Qwen3.8预览版当前只有动态Credits订阅，尚无按量价</p>
       </section>
 
       <section className="page-section dark-section" id="usage">
@@ -849,8 +859,8 @@ export default function Home() {
         <SectionHead
           eyebrow="05 / CAPITAL REPRICING"
           title="智谱在两次发布后的下一交易日分别涨32.8%和跌28.5%"
-          note="K3发布后MiniMax同日跌15.6%，影响覆盖同业，智谱此前的解禁与配售限制了单一因果归因"
-          source="来源  港股收盘价  截至2026年7月20日"
+          note="7月21日智谱和MiniMax分别反弹36.9%和15.2%，仍未回到K3发布前的收盘价"
+          source="来源  港股收盘价  截至2026年7月21日"
         />
         <div className="reaction-grid" aria-label="两次发布后的下一交易日涨跌">
           <article className="reaction-card glm-reaction">
@@ -936,26 +946,19 @@ export default function Home() {
         </details>
       </section>
 
-      <section className="decision-section">
-        <p className="eyebrow">WHAT THE BOSS SHOULD REMEMBER</p>
-        <h2>老板只需要记住三句话</h2>
-        <ol>
-          <li>GLM和K3在29天内连续把中国模型最高分提高5分和6分，全球差距缩至3分</li>
-          <li>GLM已经进入全球调用前五和开放部署生态，K3的能力位置领先于当前调用扩散速度</li>
-          <li>两次发布都触发纯模型股两位数波动，资本市场已把模型能力变化计入竞争预期</li>
-        </ol>
-      </section>
-
       <footer>
         <div>
           <strong>中国旗舰模型即时影响追踪</strong>
-          <p>能力、调用与生态数据截至2026年7月22日，港股与美股数据截至2026年7月20日</p>
+          <p>能力、调用与生态数据截至2026年7月22日，港股数据截至2026年7月21日，美股数据截至2026年7月20日</p>
         </div>
         <details>
           <summary>查看来源与口径</summary>
           <div className="source-links">
             <a href="https://artificialanalysis.ai/articles/four-frontier-launches-in-eight-days-six-labs-now-field-a-model-above-50-on-the-artificial-analysis-intelligence-index" target="_blank" rel="noreferrer">全球能力与成本比较</a>
             <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noreferrer">Artificial Analysis最新模型榜</a>
+            <a href="https://artificialanalysis.ai/models/claude-fable-5" target="_blank" rel="noreferrer">Claude Fable 5独立评分</a>
+            <a href="https://artificialanalysis.ai/models/gpt-5-6-sol" target="_blank" rel="noreferrer">GPT-5.6 Sol独立评分</a>
+            <a href="https://artificialanalysis.ai/models/claude-opus-4-8" target="_blank" rel="noreferrer">Claude Opus 4.8独立评分</a>
             <a href="https://artificialanalysis.ai/models/qwen3-7-max" target="_blank" rel="noreferrer">Qwen3.7 Max最新评分</a>
             <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking" target="_blank" rel="noreferrer">Artificial Analysis评测方法</a>
             <a href="https://artificialanalysis.ai/articles/glm-5-2-is-the-new-leading-open-weights-model-on-the-artificial-analysis-intelligence-index/" target="_blank" rel="noreferrer">GLM-5.2独立评测</a>
@@ -965,8 +968,13 @@ export default function Home() {
             <a href="https://artificialanalysis.ai/models/deepseek-v4-flash" target="_blank" rel="noreferrer">DeepSeek V4 Flash独立评测</a>
             <a href="https://docs.z.ai/guides/overview/pricing" target="_blank" rel="noreferrer">GLM官方API定价</a>
             <a href="https://platform.kimi.ai/docs/pricing/chat-k3" target="_blank" rel="noreferrer">K3官方API定价</a>
+            <a href="https://platform.kimi.ai/docs/pricing/chat-k26" target="_blank" rel="noreferrer">Kimi K2.6官方API定价</a>
             <a href="https://docs.qwencloud.com/token-plan/overview" target="_blank" rel="noreferrer">Qwen3.8 Token Plan</a>
+            <a href="https://docs.qwencloud.com/developer-guides/getting-started/pricing" target="_blank" rel="noreferrer">Qwen3.7 Max官方API定价</a>
+            <a href="https://docs.qwencloud.com/developer-guides/text-generation/context-cache" target="_blank" rel="noreferrer">Qwen缓存计费规则</a>
             <a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noreferrer">DeepSeek官方API定价</a>
+            <a href="https://api-docs.deepseek.com/news/news251201/" target="_blank" rel="noreferrer">DeepSeek V3.2官方发布记录</a>
+            <a href="https://api-docs.deepseek.com/img/v3_2_price_en.jpeg" target="_blank" rel="noreferrer">DeepSeek V3.2官方价格</a>
             <a href="https://platform.minimax.io/docs/guides/pricing-paygo" target="_blank" rel="noreferrer">MiniMax官方API定价</a>
             <a href="https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html" target="_blank" rel="noreferrer">DGX B200官方规格</a>
             <a href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf" target="_blank" rel="noreferrer">OCP MXFP4格式规范</a>
@@ -983,6 +991,9 @@ export default function Home() {
             <a href="https://stockanalysis.com/quote/hkg/9988/history/" target="_blank" rel="noreferrer">阿里港股行情</a>
             <a href="https://stockanalysis.com/quote/hkg/0700/history/" target="_blank" rel="noreferrer">腾讯港股行情</a>
             <a href="https://stockanalysis.com/quote/hkg/9888/history/" target="_blank" rel="noreferrer">百度港股行情</a>
+            <a href="https://cn.investing.com/equities/knowledge-atlas-tech-joint-stock-historical-data" target="_blank" rel="noreferrer">智谱港股行情</a>
+            <a href="https://cn.investing.com/equities/minimax-group-inc-historical-data" target="_blank" rel="noreferrer">MiniMax港股行情</a>
+            <a href="https://cn.investing.com/indices/hang-seng-tech-historical-data" target="_blank" rel="noreferrer">恒生科技指数行情</a>
             <a href="https://stockanalysis.com/stocks/mu/history/" target="_blank" rel="noreferrer">Micron行情</a>
             <a href="https://stockanalysis.com/stocks/sndk/history/" target="_blank" rel="noreferrer">SanDisk行情</a>
             <a href="https://stockanalysis.com/stocks/wdc/history/" target="_blank" rel="noreferrer">Western Digital行情</a>
