@@ -23,24 +23,23 @@ async function render() {
   );
 }
 
-test("server-renders the full market analysis", async () => {
+test("server-renders the full impact analysis", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>GLM-5\.2与Kimi K3市场反应<\/title>/i);
-  assert.match(html, /纯模型股对GLM和K3更敏感/);
-  assert.match(html, /id="timeline"/);
+  assert.match(html, /<title>中国旗舰模型即时影响追踪<\/title>/i);
+  assert.match(html, /29天，中国模型与全球第一的差距由16分缩至3分/);
+  assert.match(html, /id="capability"/);
+  assert.match(html, /id="usage"/);
+  assert.match(html, /id="ecosystem"/);
+  assert.match(html, /id="capital"/);
   assert.match(html, /id="routes"/);
-  assert.match(html, /id="global"/);
-  assert.match(html, /id="openrouter"/);
-  assert.match(html, /id="parameters"/);
-  assert.match(html, /OpenRouter近7日全球第一为腾讯HY3/);
-  assert.match(html, /存储股在K3发布前已跌6.6%/);
+  assert.match(html, /id="appendix"/);
 });
 
-test("keeps comparison data and source links in the published page", async () => {
+test("keeps the evidence data and source links in the published page", async () => {
   const [page, data] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/data.ts", import.meta.url), "utf8"),
@@ -51,8 +50,8 @@ test("keeps comparison data and source links in the published page", async () =>
   assert.match(data, /"存储股等权组合"/);
   assert.match(data, /"routerWeekly"/);
   assert.match(data, /"腾讯 HY3 免费版"/);
-  assert.match(data, /"Kimi K3", "tokens_tn": 0\.550/);
+  assert.match(data, /"Kimi K3", "tokens_tn": 0\.741/);
+  assert.match(page, /Artificial Analysis/i);
   assert.match(page, /https:\/\/openrouter\.ai\/rankings/);
   assert.match(page, /https:\/\/stockanalysis\.com\/quote\/hkg\/9988\/history\//);
-  assert.match(page, /https:\/\/apnews\.com\/article\/65449e9565fba441a617f9517e097f5a/);
 });

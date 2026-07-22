@@ -28,23 +28,21 @@ ChartJS.register(
 
 ChartJS.defaults.font.family =
   '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
-ChartJS.defaults.color = "#5f6470";
+ChartJS.defaults.color = "#667080";
 
 const palette = {
-  ink: "#1d2433",
-  grid: "rgba(85, 95, 114, 0.13)",
-  zhipu: "#b9483f",
-  minimax: "#7458a6",
-  index: "#727b8b",
-  glm: "#2f6fba",
-  kimi: "#d45b4c",
-  deepseek: "#288b7e",
-  qwen: "#7458a6",
-  gold: "#c7892d",
-  storage: "#9a3e34",
-  alibaba: "#d45b4c",
-  tencent: "#2f6fba",
-  baidu: "#7458a6",
+  ink: "#172033",
+  muted: "#7b8492",
+  grid: "rgba(75, 87, 108, 0.13)",
+  glm: "#2c6db2",
+  kimi: "#d45546",
+  zhipu: "#b94238",
+  minimax: "#7355a5",
+  qwen: "#7355a5",
+  deepseek: "#238578",
+  gold: "#bd842b",
+  light: "#a7adb6",
+  pale: "#d5d8de",
 };
 
 type ChartEvent = {
@@ -106,14 +104,201 @@ function createEventMarkerPlugin(
   };
 }
 
+function SectionHead({
+  eyebrow,
+  title,
+  note,
+  source,
+}: {
+  eyebrow: string;
+  title: string;
+  note?: string;
+  source?: string;
+}) {
+  return (
+    <div className="section-head">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
+      <div className="section-aside">
+        {note ? <p className="section-note">{note}</p> : null}
+        {source ? <p className="source-stamp">{source}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+const capabilityRows = [
+  { label: "6月初  国内原高", score: 44, color: palette.light },
+  { label: "6月17日  GLM-5.2", score: 51, color: palette.glm },
+  { label: "7月16日  Kimi K3", score: 57, color: palette.kimi },
+  { label: "7月17日  全球第一", score: 60, color: palette.ink },
+];
+
+const capabilityData = {
+  labels: capabilityRows.map((row) => row.label),
+  datasets: [{
+    data: capabilityRows.map((row) => row.score),
+    backgroundColor: capabilityRows.map((row) => row.color),
+    borderColor: capabilityRows.map((row) => row.color),
+    borderWidth: 1,
+    borderRadius: 7,
+    barPercentage: 0.58,
+  }],
+};
+
+const capabilityLabelPlugin: Plugin<"bar"> = {
+  id: "capabilityLabels",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = '800 14px "PingFang SC", sans-serif';
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    chart.getDatasetMeta(0).data.forEach((element, index) => {
+      const point = element.tooltipPosition(false);
+      ctx.fillStyle = capabilityRows[index].color;
+      ctx.fillText(`${capabilityRows[index].score}分`, point.x + 10, point.y);
+    });
+    ctx.restore();
+  },
+};
+
+const capabilityOptions: ChartOptions<"bar"> = {
+  indexAxis: "y",
+  responsive: true,
+  maintainAspectRatio: false,
+  layout: { padding: { right: 58 } },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      callbacks: {
+        label: (item) => `Artificial Analysis Intelligence Index  ${item.raw}分`,
+      },
+    },
+  },
+  scales: {
+    x: {
+      beginAtZero: true,
+      min: 0,
+      max: 65,
+      grid: { color: palette.grid },
+      ticks: { stepSize: 10 },
+      title: { display: true, text: "Artificial Analysis Intelligence Index" },
+    },
+    y: {
+      grid: { display: false },
+      ticks: { color: palette.ink, font: { weight: 650 } },
+    },
+  },
+};
+
+const selectedRouterRows = siteData.routerWeekly.filter((row) =>
+  [
+    "腾讯 HY3 免费版",
+    "小米 MiMo V2.5",
+    "DeepSeek V4 Flash",
+    "GLM-5.2",
+    "MiniMax M3",
+    "Claude 4.7 Opus",
+    "Kimi K3",
+  ].includes(row.model),
+);
+
+function activeDays(availability: string) {
+  const match = availability.match(/(\d+)天/);
+  return match ? Number(match[1]) : 7;
+}
+
+const routerDailyRows = selectedRouterRows.map((row) => ({
+  ...row,
+  days: activeDays(row.availability),
+  daily: Number((row.tokens_tn / activeDays(row.availability)).toFixed(3)),
+}));
+
+const routerColors = routerDailyRows.map((row) => {
+  if (row.model === "GLM-5.2") return palette.glm;
+  if (row.model === "Kimi K3") return palette.kimi;
+  if (row.rank === 1) return palette.ink;
+  return palette.light;
+});
+
+const routerData = {
+  labels: routerDailyRows.map((row) => row.model),
+  datasets: [{
+    data: routerDailyRows.map((row) => row.daily),
+    backgroundColor: routerColors,
+    borderColor: routerColors,
+    borderWidth: 1,
+    borderRadius: 6,
+    barPercentage: 0.62,
+  }],
+};
+
+const routerLabelPlugin: Plugin<"bar"> = {
+  id: "routerDailyLabels",
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea } = chart;
+    const leader = routerDailyRows[0].daily;
+    const compact = chart.width < 760;
+    ctx.save();
+    ctx.font = compact
+      ? '700 10px "PingFang SC", sans-serif'
+      : '700 11px "PingFang SC", sans-serif';
+    ctx.textBaseline = "middle";
+    chart.getDatasetMeta(0).data.forEach((element, index) => {
+      const point = element.tooltipPosition(false);
+      const row = routerDailyRows[index];
+      const share = Math.round((row.daily / leader) * 100);
+      const label = compact ? `${row.daily.toFixed(3)}T` : `${row.daily.toFixed(3)}T/日  第一名的${share}%`;
+      const nearRight = point.x > chartArea.right - 150;
+      ctx.textAlign = nearRight ? "right" : "left";
+      ctx.fillStyle = nearRight && row.rank === 1 ? "#ffffff" : row.model === "GLM-5.2" || row.model === "Kimi K3" ? routerColors[index] : palette.ink;
+      ctx.fillText(label, point.x + (nearRight ? -8 : 8), point.y);
+    });
+    ctx.restore();
+  },
+};
+
+const routerOptions: ChartOptions<"bar"> = {
+  indexAxis: "y",
+  responsive: true,
+  maintainAspectRatio: false,
+  layout: { padding: { right: 126 } },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      callbacks: {
+        label: (item) => {
+          const row = routerDailyRows[item.dataIndex];
+          return `日均 ${row.daily.toFixed(3)}T tokens  近${row.days}日合计${row.tokens_tn.toFixed(3)}T`;
+        },
+        afterLabel: (item) => `OpenRouter第${routerDailyRows[item.dataIndex].rank}名`,
+      },
+    },
+  },
+  scales: {
+    x: {
+      beginAtZero: true,
+      max: 1.9,
+      grid: { color: palette.grid },
+      ticks: { callback: (value) => `${value}T` },
+      title: { display: true, text: "日均输入与输出tokens之和" },
+    },
+    y: {
+      grid: { display: false },
+      ticks: { color: palette.ink, font: { weight: 650 } },
+    },
+  },
+};
+
 const stockLabels = siteData.marketTrend
   .filter((row) => row.company === "智谱AI")
   .map((row) => row.date);
 
 const stockEvents: ChartEvent[] = [
   { chartDate: "2026-06-15", eventDate: "2026-06-13", label: "GLM产品开放", shortLabel: "GLM开放", color: palette.glm, row: 0 },
-  { chartDate: "2026-06-17", eventDate: "2026-06-17", label: "权重开源", shortLabel: "权重开源", color: palette.glm, row: 2 },
-  { chartDate: "2026-07-08", eventDate: "2026-07-08", label: "解禁与配售", shortLabel: "解禁配售", color: palette.index, row: 0 },
+  { chartDate: "2026-06-17", eventDate: "2026-06-17", label: "权重发布", shortLabel: "权重发布", color: palette.glm, row: 2 },
+  { chartDate: "2026-07-08", eventDate: "2026-07-08", label: "解禁与配售", shortLabel: "解禁配售", color: palette.muted, row: 0 },
   { chartDate: "2026-07-16", eventDate: "2026-07-16", label: "K3发布", shortLabel: "K3发布", color: palette.kimi, row: 2 },
   { chartDate: "2026-07-20", eventDate: "2026-07-19", label: "Qwen3.8预览", shortLabel: "Qwen3.8", color: palette.qwen, row: 0 },
 ];
@@ -126,7 +311,7 @@ function marketSeries(company: "智谱AI" | "MiniMax") {
     .map((row) => row.indexed_close);
 }
 
-function bigTechFullSeries(security: "阿里巴巴" | "腾讯" | "百度") {
+function bigTechSeries(security: "阿里巴巴" | "腾讯" | "百度") {
   const rows = siteData.bigTechFull.find((row) => row.security === security);
   if (!rows) return [];
   const base = rows.closes[0];
@@ -141,8 +326,8 @@ const stockData = {
       data: marketSeries("智谱AI"),
       borderColor: palette.zhipu,
       backgroundColor: palette.zhipu,
-      borderWidth: 3,
-      pointRadius: 2.5,
+      borderWidth: 3.2,
+      pointRadius: 2.4,
       pointHoverRadius: 6,
       tension: 0.18,
     },
@@ -151,44 +336,22 @@ const stockData = {
       data: marketSeries("MiniMax"),
       borderColor: palette.minimax,
       backgroundColor: palette.minimax,
-      borderWidth: 3,
-      pointRadius: 2.5,
+      borderWidth: 3.2,
+      pointRadius: 2.4,
       pointHoverRadius: 6,
       tension: 0.18,
     },
-    {
-      label: "阿里巴巴",
-      data: bigTechFullSeries("阿里巴巴"),
-      borderColor: palette.alibaba,
-      backgroundColor: palette.alibaba,
+    ...(["阿里巴巴", "腾讯", "百度"] as const).map((security) => ({
+      label: security,
+      data: bigTechSeries(security),
+      borderColor: palette.light,
+      backgroundColor: palette.light,
       borderDash: [7, 5],
-      borderWidth: 2,
-      pointRadius: 1.5,
-      pointHoverRadius: 5,
+      borderWidth: 1.7,
+      pointRadius: 0,
+      pointHoverRadius: 4,
       tension: 0.18,
-    },
-    {
-      label: "腾讯",
-      data: bigTechFullSeries("腾讯"),
-      borderColor: palette.tencent,
-      backgroundColor: palette.tencent,
-      borderDash: [7, 5],
-      borderWidth: 2,
-      pointRadius: 1.5,
-      pointHoverRadius: 5,
-      tension: 0.18,
-    },
-    {
-      label: "百度",
-      data: bigTechFullSeries("百度"),
-      borderColor: palette.deepseek,
-      backgroundColor: palette.deepseek,
-      borderDash: [7, 5],
-      borderWidth: 2,
-      pointRadius: 1.5,
-      pointHoverRadius: 5,
-      tension: 0.18,
-    },
+    })),
   ],
 };
 
@@ -204,7 +367,6 @@ const stockOptions: ChartOptions<"line"> = {
       labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 18 },
     },
     tooltip: {
-      displayColors: true,
       callbacks: {
         title: (items) => items[0]?.label ?? "",
         label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(1)}`,
@@ -226,178 +388,43 @@ const stockOptions: ChartOptions<"line"> = {
       min: 40,
       max: 230,
       grid: { color: palette.grid },
-      title: { display: true, text: "收盘价指数" },
+      title: { display: true, text: "收盘价指数  6月12日=100" },
     },
   },
 };
 
-const usCompareLabels = ["7月7日  K3发布前9天", "7月16日  K3发布日"];
+const usLabels = ["7月7日", "7月16日 K3发布"];
 
-function usDaySeries(security: "纳斯达克综合" | "NVIDIA" | "存储股等权组合") {
+function usSeries(security: "纳斯达克综合" | "NVIDIA" | "存储股等权组合") {
   return siteData.usDayCompare
     .filter((row) => row.security === security)
     .map((row) => row.daily_return_pct);
 }
 
 const usData = {
-  labels: usCompareLabels,
+  labels: usLabels,
   datasets: [
-    {
-      label: "纳斯达克综合",
-      data: usDaySeries("纳斯达克综合"),
-      backgroundColor: palette.index,
-      borderColor: palette.index,
-      borderWidth: 1,
-      borderRadius: 5,
-    },
-    {
-      label: "NVIDIA",
-      data: usDaySeries("NVIDIA"),
-      backgroundColor: palette.gold,
-      borderColor: palette.gold,
-      borderWidth: 1,
-      borderRadius: 5,
-    },
-    {
-      label: "存储股等权组合",
-      data: usDaySeries("存储股等权组合"),
-      backgroundColor: palette.storage,
-      borderColor: palette.storage,
-      borderWidth: 1,
-      borderRadius: 5,
-    },
+    { label: "纳斯达克", data: usSeries("纳斯达克综合"), backgroundColor: palette.muted, borderRadius: 5 },
+    { label: "NVIDIA", data: usSeries("NVIDIA"), backgroundColor: palette.gold, borderRadius: 5 },
+    { label: "存储股组合", data: usSeries("存储股等权组合"), backgroundColor: palette.zhipu, borderRadius: 5 },
   ],
-};
-
-const usBarLabelPlugin: Plugin<"bar"> = {
-  id: "usBarLabels",
-  afterDatasetsDraw(chart) {
-    const { ctx } = chart;
-    ctx.save();
-    ctx.font = '700 12px "PingFang SC", sans-serif';
-    ctx.textAlign = "center";
-    chart.data.datasets.forEach((dataset, datasetIndex) => {
-      const meta = chart.getDatasetMeta(datasetIndex);
-      meta.data.forEach((element, index) => {
-        const value = Number(dataset.data[index]);
-        const bar = element as BarElement;
-        ctx.fillStyle = String(dataset.backgroundColor ?? palette.ink);
-        ctx.textBaseline = value < 0 ? "top" : "bottom";
-        ctx.fillText(`${value > 0 ? "+" : ""}${value.toFixed(1)}%`, bar.x, bar.y + (value < 0 ? 7 : -7));
-      });
-    });
-    ctx.restore();
-  },
 };
 
 const usOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
-  layout: { padding: { top: 24, bottom: 20 } },
   interaction: { mode: "index", intersect: false },
   plugins: {
-    legend: {
-      position: "top",
-      align: "start",
-      labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 18 },
-    },
-    tooltip: {
-      callbacks: {
-        title: (items) => items[0]?.label ?? "",
-        label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(2)}%`,
-      },
-    },
+    legend: { position: "top", align: "start", labels: { usePointStyle: true } },
+    tooltip: { callbacks: { label: (item) => `${item.dataset.label}  ${Number(item.raw).toFixed(2)}%` } },
   },
   scales: {
-    x: {
-      grid: { display: false },
-      ticks: { maxRotation: 0, color: palette.ink, font: { weight: 650 } },
-    },
+    x: { grid: { display: false } },
     y: {
       min: -11,
       max: 2,
       grid: { color: palette.grid },
       ticks: { callback: (value) => `${value}%` },
-      title: { display: true, text: "单日涨跌幅" },
-    },
-  },
-};
-
-const routerColors = siteData.routerWeekly.map((item) => {
-  if (item.model === "Kimi K3") return palette.kimi;
-  if (item.model === "GLM-5.2") return palette.glm;
-  if (item.rank === 1) return palette.ink;
-  return "#9ca2ad";
-});
-
-const routerLabelPlugin: Plugin<"bar"> = {
-  id: "routerLabels",
-  afterDatasetsDraw(chart) {
-    const { ctx, chartArea } = chart;
-    const leader = siteData.routerWeekly[0].tokens_tn;
-    ctx.save();
-    ctx.font = '700 11px "PingFang SC", sans-serif';
-    ctx.textBaseline = "middle";
-    chart.getDatasetMeta(0).data.forEach((element, index) => {
-      const point = element.tooltipPosition(false);
-      const item = siteData.routerWeekly[index];
-      const share = Math.round((item.tokens_tn / leader) * 100);
-      const label = `${item.tokens_tn.toFixed(3)}T  第一名的${share}%`;
-      const nearRight = point.x > chartArea.right - 150;
-      ctx.textAlign = nearRight ? "right" : "left";
-      ctx.fillStyle = nearRight && item.rank === 1
-        ? "#ffffff"
-        : item.model === "Kimi K3" || item.model === "GLM-5.2"
-          ? String(routerColors[index])
-          : palette.ink;
-      ctx.fillText(label, point.x + (nearRight ? -8 : 8), point.y);
-    });
-    ctx.restore();
-  },
-};
-
-const routerData = {
-  labels: siteData.routerWeekly.map((item) => item.model),
-  datasets: [{
-    label: "近7日tokens",
-    data: siteData.routerWeekly.map((item) => item.tokens_tn),
-    backgroundColor: routerColors,
-    borderColor: routerColors,
-    borderWidth: 1,
-    borderRadius: 5,
-    barPercentage: 0.68,
-  }],
-};
-
-const routerOptions: ChartOptions<"bar"> = {
-  indexAxis: "y",
-  responsive: true,
-  maintainAspectRatio: false,
-  layout: { padding: { right: 118 } },
-  interaction: { mode: "nearest", intersect: true },
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      callbacks: {
-        label: (item) => {
-          const row = siteData.routerWeekly[item.dataIndex];
-          return `${row.tokens_tn.toFixed(3)}T tokens  OpenRouter第${row.rank}名`;
-        },
-        afterLabel: (item) => siteData.routerWeekly[item.dataIndex].availability,
-      },
-    },
-  },
-  scales: {
-    x: {
-      beginAtZero: true,
-      max: 12.5,
-      grid: { color: palette.grid },
-      ticks: { callback: (value) => `${value}T` },
-      title: { display: true, text: "近7日输入与输出tokens之和" },
-    },
-    y: {
-      grid: { display: false },
-      ticks: { color: palette.ink, font: { weight: 650 } },
     },
   },
 };
@@ -426,21 +453,14 @@ function dateToChartDay(date: string) {
 }
 
 function chartDayToDate(value: number) {
-  return new Date(parameterChartStart + value * oneDayMs)
-    .toISOString()
-    .slice(0, 10);
-}
-
-function formatDateShort(date: string) {
-  return date.slice(2, 7).replace("-", "/");
+  return new Date(parameterChartStart + value * oneDayMs).toISOString().slice(0, 10);
 }
 
 function formatParameters(value: number) {
-  if (value >= 1000) return `${(value / 1000).toFixed(1)}T`;
-  return `${value}B`;
+  return value >= 1000 ? `${(value / 1000).toFixed(1)}T` : `${value}B`;
 }
 
-function shortParameterModelName(model: string) {
+function shortParameterName(model: string) {
   return model
     .replace("Qwen3-235B-A22B", "Qwen3")
     .replace("Qwen3.5-397B-A17B", "Qwen3.5")
@@ -453,57 +473,25 @@ const parameterPointLabelPlugin: Plugin<"line"> = {
     const { ctx, chartArea } = chart;
     const compact = chart.width < 760;
     ctx.save();
-
     chart.data.datasets.forEach((dataset, datasetIndex) => {
       const meta = chart.getDatasetMeta(datasetIndex);
       meta.data.forEach((element, index) => {
         const point = element.tooltipPosition(false);
         const raw = dataset.data[index] as unknown as ParameterPoint;
-        if (!raw || !Number.isFinite(raw.y) || point.x === null || point.y === null) return;
-
-        const activeView = chart.scales.y.max <= 100;
-        const placeBelow = point.y < chartArea.top + 30
-          || (activeView && raw.model === "GLM-4.5");
+        if (!raw || !Number.isFinite(raw.y)) return;
         const placeLeft = point.x > chartArea.left + chartArea.width * 0.72;
-        const label = compact
-          ? formatParameters(raw.y)
-          : `${shortParameterModelName(raw.model)}  ${formatParameters(raw.y)}`;
-
-        ctx.font = compact
-          ? '600 10px "PingFang SC", sans-serif'
-          : '600 11px "PingFang SC", sans-serif';
+        const placeBelow = point.y < chartArea.top + 30;
+        const label = compact ? formatParameters(raw.y) : `${shortParameterName(raw.model)}  ${formatParameters(raw.y)}`;
+        ctx.font = compact ? '600 10px "PingFang SC", sans-serif' : '600 11px "PingFang SC", sans-serif';
         ctx.fillStyle = String(dataset.borderColor ?? palette.ink);
         ctx.textAlign = placeLeft ? "right" : "left";
         ctx.textBaseline = placeBelow ? "top" : "bottom";
-        ctx.fillText(
-          label,
-          point.x + (placeLeft ? -7 : 7),
-          point.y + (placeBelow ? 8 : -8),
-        );
+        ctx.fillText(label, point.x + (placeLeft ? -7 : 7), point.y + (placeBelow ? 8 : -8));
       });
     });
-
     ctx.restore();
   },
 };
-
-function SectionHead({
-  eyebrow,
-  title,
-  note,
-}: {
-  eyebrow: string;
-  title: string;
-  note?: string;
-}) {
-  return (
-    <div className="section-head">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-      {note ? <p className="section-note">{note}</p> : null}
-    </div>
-  );
-}
 
 function ParameterChart() {
   const [view, setView] = useState<"total" | "active">("total");
@@ -512,28 +500,22 @@ function ParameterChart() {
     const field = view === "total" ? "total_params_bn" : "active_params_bn";
     return {
       datasets: parameterFamilies.map((family) => {
-        const familyRows = siteData.parameters
+        const rows = siteData.parameters
           .filter((row) => row.family === family && row.chart_role === "mainline")
           .sort((a, b) => a.date.localeCompare(b.date));
         return {
           label: family,
-          data: familyRows.flatMap((row) => {
+          data: rows.flatMap((row) => {
             const value = row[field];
             return typeof value === "number"
-              ? [{
-                  x: dateToChartDay(row.date),
-                  y: value,
-                  model: row.model,
-                  date: row.date,
-                }]
+              ? [{ x: dateToChartDay(row.date), y: value, model: row.model, date: row.date }]
               : [];
           }),
           borderColor: familyColors[family],
           backgroundColor: familyColors[family],
-          borderWidth: 3,
-          pointRadius: 5,
+          borderWidth: 2.6,
+          pointRadius: 4.5,
           pointHoverRadius: 8,
-          spanGaps: false,
           tension: 0,
         };
       }),
@@ -545,18 +527,12 @@ function ParameterChart() {
     maintainAspectRatio: false,
     interaction: { mode: "nearest", intersect: false },
     plugins: {
-      legend: {
-        position: "top",
-        align: "start",
-        labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 16 },
-      },
+      legend: { position: "top", align: "start", labels: { usePointStyle: true, boxWidth: 8, padding: 16 } },
       tooltip: {
         callbacks: {
           title: (items) => {
-            const item = items[0];
-            if (!item) return "";
-            const raw = item.raw as ParameterPoint;
-            return `${raw.model}  ${raw.date}`;
+            const raw = items[0]?.raw as ParameterPoint | undefined;
+            return raw ? `${raw.model}  ${raw.date}` : "";
           },
           label: (item) => {
             const raw = item.raw as ParameterPoint;
@@ -572,9 +548,8 @@ function ParameterChart() {
         max: dateToChartDay("2026-08-01"),
         grid: { display: false },
         ticks: {
-          maxRotation: 0,
           maxTicksLimit: 7,
-          callback: (value) => formatDateShort(chartDayToDate(Number(value))),
+          callback: (value) => chartDayToDate(Number(value)).slice(2, 7).replace("-", "/"),
         },
       },
       y: view === "total"
@@ -584,13 +559,11 @@ function ParameterChart() {
             min: 0,
             max: 3000,
             grid: { color: palette.grid },
-            ticks: {
-              stepSize: 500,
-              callback: (value) => formatParameters(Number(value)),
-            },
+            ticks: { stepSize: 500, callback: (value) => formatParameters(Number(value)) },
           }
         : {
             type: "linear",
+            beginAtZero: true,
             min: 0,
             max: 55,
             grid: { color: palette.grid },
@@ -602,29 +575,15 @@ function ParameterChart() {
   return (
     <div className="chart-card parameter-card">
       <div className="chart-toolbar" aria-label="参数图显示选项">
-        <button
-          className={view === "total" ? "active" : ""}
-          onClick={() => setView("total")}
-          type="button"
-        >
-          总参数
-        </button>
-        <button
-          className={view === "active" ? "active" : ""}
-          onClick={() => setView("active")}
-          type="button"
-        >
-          激活参数
-        </button>
+        <button className={view === "total" ? "active" : ""} onClick={() => setView("total")} type="button">总参数</button>
+        <button className={view === "active" ? "active" : ""} onClick={() => setView("active")} type="button">激活参数</button>
       </div>
       <div className="parameter-chart-wrap">
         <Line data={chartData} options={options} plugins={[parameterPointLabelPlugin]} />
       </div>
-      {view === "total" ? (
-        <p className="chart-caption">线性坐标从0开始，只连接各公司的主力通用模型；Qwen3.6 35B-A3B属于轻量开发者版本，未接入旗舰折线；Qwen3.8的2.4T来自厂商披露</p>
-      ) : (
-        <p className="chart-caption">线性坐标从0开始；GLM-5.2、K3和Qwen3.8没有公开激活参数，对应系列在公开数据结束处停止</p>
-      )}
+      <p className="chart-caption">
+        线性坐标由0开始，只连接同系列旗舰通用模型，Qwen3.6 35B-A3B属于轻量版本，未接入旗舰折线
+      </p>
     </div>
   );
 }
@@ -633,211 +592,301 @@ export default function Home() {
   return (
     <main>
       <nav className="top-nav" aria-label="页面导航">
-        <a className="brand" href="#top">MODEL RELEASE / MARKET REACTION</a>
+        <a className="brand" href="#top">CHINA MODEL IMPACT TRACKER</a>
         <div className="nav-links">
-          <a href="#timeline">国内股价</a>
-          <a href="#compare">影响逻辑</a>
+          <a href="#capability">能力位置</a>
+          <a href="#usage">全球调用</a>
+          <a href="#ecosystem">生态扩散</a>
+          <a href="#capital">资本反应</a>
           <a href="#routes">模型路线</a>
-          <a href="#global">海外反应</a>
-          <a href="#openrouter">调用量</a>
-          <a href="#parameters">参数变化</a>
+          <a href="#appendix">附录</a>
         </div>
       </nav>
 
       <header className="hero" id="top">
         <div className="hero-copy">
-          <p className="eyebrow">GLM-5.2 × KIMI K3</p>
-          <h1>纯模型股对GLM和K3更敏感，美股影响仍无法单独计量</h1>
+          <p className="eyebrow">GLM-5.2 × KIMI K3 / 首周即时影响</p>
+          <h1>29天，中国模型与全球第一的差距由16分缩至3分</h1>
           <p className="hero-lede">
-            纯模型股峰谷区间超过100点，阿里、腾讯和百度不超过25点；美股两次回撤都集中在存储股
+            GLM-5.2把国内开放权重最高分由44提至51，Kimi K3随后达到57，全球六家超过50分的模型实验室中，中国占两家
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="#timeline">进入事件时间线</a>
-            <span>数据截至2026年7月21日</span>
+            <a className="primary-button" href="#capability">查看四类证据</a>
+            <span>数据快照 2026年7月22日</span>
           </div>
         </div>
-        <div className="hero-story" aria-label="故事概要">
-          <div className="story-step">
-            <span>01</span>
-            <div>
-              <strong>先看五家公司同尺股价</strong>
-              <p>GLM的上涨集中在智谱，K3发布后的下跌覆盖两家纯模型股</p>
-            </div>
+        <div className="frontier-panel" aria-label="全球能力差距变化">
+          <p>中国最高分与全球第一的差距</p>
+          <div className="gap-row neutral">
+            <span>6月初</span>
+            <strong>16分</strong>
+            <small>44 / 60</small>
           </div>
-          <div className="story-step">
-            <span>02</span>
-            <div>
-              <strong>再看五条模型路线</strong>
-              <p>统一比较重点任务和公开依据，不把开放权重当成路线</p>
-            </div>
+          <div className="gap-row glm">
+            <span>GLM-5.2</span>
+            <strong>9分</strong>
+            <small>51 / 60</small>
           </div>
-          <div className="story-step">
-            <span>03</span>
-            <div>
-              <strong>最后拆开美股归因</strong>
-              <p>存储板块自身调整是共同因素，K3只与第二次回撤同日出现</p>
-            </div>
+          <div className="gap-row kimi">
+            <span>Kimi K3</span>
+            <strong>3分</strong>
+            <small>57 / 60</small>
           </div>
+          <div className="panel-foot">同一评测口径  Artificial Analysis</div>
         </div>
       </header>
 
-      <section className="page-section" id="timeline">
+      <section className="proof-strip" aria-label="四类即时证据摘要">
+        <article>
+          <span>能力位置</span>
+          <strong>全球第3</strong>
+          <p>K3 57分，GLM 51分</p>
+        </article>
+        <article>
+          <span>开发者调用</span>
+          <strong>全球第4</strong>
+          <p>GLM近7日OpenRouter排名</p>
+        </article>
+        <article>
+          <span>生态扩散</span>
+          <strong>54.5万</strong>
+          <p>GLM官方主仓近30日下载</p>
+        </article>
+        <article>
+          <span>资本反应</span>
+          <strong>+32.8% / -28.5%</strong>
+          <p>智谱两次发布后的下一交易日</p>
+        </article>
+      </section>
+
+      <section className="page-section" id="capability">
         <SectionHead
-          eyebrow="01 / CHINA LISTED COMPANIES"
-          title="纯模型股峰谷区间超过100点，互联网大厂不超过25点"
-          note="智谱、MiniMax、阿里、腾讯和百度均以6月12日为100，使用同一时间轴和纵轴"
+          eyebrow="01 / CAPABILITY FRONTIER"
+          title="GLM先跨过50分，K3随后逼近全球第一"
+          note="同一评测中，GLM较此前国内最高分提高7分，K3再提高6分，能力进步在29天内连续发生两次"
+          source="来源  Artificial Analysis  2026年7月17日"
         />
+        <div className="chart-card capability-card">
+          <div className="capability-chart-wrap">
+            <Bar data={capabilityData} options={capabilityOptions} plugins={[capabilityLabelPlugin]} />
+          </div>
+          <div className="capability-foot">
+            <span><strong>2 / 6</strong> 超过50分的实验室来自中国</span>
+            <span><strong>57 / 60</strong> K3与全球第一只差3分</span>
+            <span><strong>$0.94</strong> K3每项任务成本，全球第一为$2.75</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section dark-section" id="usage">
+        <SectionHead
+          eyebrow="02 / DEVELOPER ADOPTION"
+          title="GLM日均调用达到全球第一的35%，K3达到7%"
+          note="所有模型使用同一个近7日窗口，日均值为输入与输出tokens合计除以7"
+          source="来源  OpenRouter周排行  读取于2026年7月21日"
+        />
+        <div className="chart-card router-card">
+          <div className="router-chart-wrap">
+            <Bar data={routerData} options={routerOptions} plugins={[routerLabelPlugin]} />
+          </div>
+          <div className="usage-facts">
+            <article className="glm-accent">
+              <span>GLM-5.2</span>
+              <strong>3.631T</strong>
+              <p>完整7日合计，全球第4</p>
+            </article>
+            <article className="kimi-accent">
+              <span>Kimi K3</span>
+              <strong>0.741T</strong>
+              <p>完整7日合计，全球第14</p>
+            </article>
+            <article>
+              <span>全球第一</span>
+              <strong>10.237T</strong>
+              <p>腾讯HY3免费版，完整7日</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section" id="ecosystem">
+        <SectionHead
+          eyebrow="03 / ECOSYSTEM DIFFUSION"
+          title="GLM已进入开放部署生态，K3当前依靠API扩散"
+          note="两款模型适用的扩散指标不同，页面分别展示开放权重下载和API真实调用"
+          source="来源  Hugging Face、Artificial Analysis、OpenRouter  2026年7月22日快照"
+        />
+        <div className="ecosystem-grid">
+          <article className="ecosystem-card glm-card">
+            <div className="ecosystem-title">
+              <div>
+                <span>GLM-5.2</span>
+                <h3>开放权重带动部署</h3>
+              </div>
+              <b>权重已发布</b>
+            </div>
+            <div className="metric-pair">
+              <div><strong>54.5万</strong><span>官方主仓近30日下载</span></div>
+              <div><strong>100</strong><span>关联Spaces</span></div>
+            </div>
+            <ul>
+              <li><span>OpenRouter活跃供应商</span><strong>25家</strong></li>
+              <li><span>开放权重日期</span><strong>6月17日</strong></li>
+              <li><span>OpenRouter近7日</span><strong>全球第4</strong></li>
+            </ul>
+          </article>
+          <article className="ecosystem-card kimi-card">
+            <div className="ecosystem-title">
+              <div>
+                <span>Kimi K3</span>
+                <h3>API先承接真实使用</h3>
+              </div>
+              <b>权重计划开放</b>
+            </div>
+            <div className="metric-pair">
+              <div><strong>0.741T</strong><span>OpenRouter近7日tokens</span></div>
+              <div><strong>1家</strong><span>OpenRouter供应商</span></div>
+            </div>
+            <ul>
+              <li><span>API上线日期</span><strong>7月16日</strong></li>
+              <li><span>当前供给状态</span><strong>容量受限</strong></li>
+              <li><span>完整权重计划</span><strong>7月27日前</strong></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section className="page-section" id="capital">
+        <SectionHead
+          eyebrow="04 / CAPITAL REPRICING"
+          title="智谱在两次发布后的下一交易日分别涨32.8%和跌28.5%"
+          note="K3发布后MiniMax同日跌15.6%，影响覆盖同业，智谱此前的解禁与配售限制了单一因果归因"
+          source="来源  港股收盘价  截至2026年7月20日"
+        />
+        <div className="reaction-grid" aria-label="两次发布后的下一交易日涨跌">
+          <article className="reaction-card glm-reaction">
+            <div><span>GLM发布后</span><strong>6月15日</strong></div>
+            <dl>
+              <div><dt>智谱AI</dt><dd>+32.8%</dd></div>
+              <div><dt>MiniMax</dt><dd>+7.0%</dd></div>
+              <div><dt>恒生科技</dt><dd>+1.3%</dd></div>
+            </dl>
+          </article>
+          <article className="reaction-card kimi-reaction">
+            <div><span>K3发布后</span><strong>7月17日</strong></div>
+            <dl>
+              <div><dt>智谱AI</dt><dd>-28.5%</dd></div>
+              <div><dt>MiniMax</dt><dd>-15.6%</dd></div>
+              <div><dt>恒生科技</dt><dd>-4.4%</dd></div>
+            </dl>
+          </article>
+        </div>
         <div className="chart-card stock-card">
           <div className="stock-chart-wrap">
             <Line data={stockData} options={stockOptions} plugins={[stockEventPlugin]} />
           </div>
           <p className="chart-caption">
-            实线为纯模型公司，虚线为互联网大厂；周末事件映射至下一交易日，标注只表示时间位置
+            实线为纯模型公司，灰色虚线为阿里、腾讯和百度，周末事件映射至下一交易日，事件线只标时间位置
           </p>
-        </div>
-      </section>
-
-      <section className="page-section explanation-section" id="compare">
-        <SectionHead
-          eyebrow="02 / HOW TO READ THE MARKET MOVE"
-          title="GLM反应集中在智谱，K3发布后的下跌覆盖智谱和MiniMax"
-          note="按影响范围比较，K3更广；净影响仍无法从股价中单独识别"
-        />
-        <div className="reason-grid">
-          <article>
-            <span className="reason-number">01</span>
-            <h3>GLM属于智谱公司事件</h3>
-            <p>产品开放和权重发布都由智谱完成，同期MiniMax没有走出相同的上涨路径</p>
-          </article>
-          <article>
-            <span className="reason-number">02</span>
-            <h3>K3带来跨公司的比较</h3>
-            <p>K3发布后，智谱与MiniMax同步下跌，竞争叙事的覆盖范围比GLM更广</p>
-          </article>
-          <article>
-            <span className="reason-number">03</span>
-            <h3>智谱同时发生股票供给事件</h3>
-            <p>解禁与配售先于K3发生，智谱的跌幅不能全部算作模型竞争影响</p>
-          </article>
         </div>
       </section>
 
       <section className="page-section route-section" id="routes">
         <SectionHead
-          eyebrow="03 / MODEL ROUTES"
-          title="重点任务区分五家路线，开放权重不构成差异"
-          note="全部使用同一套字段，只比较重点任务和官方公开依据"
+          eyebrow="05 / MODEL ROUTES"
+          title="五家公司用不同任务、成本和部署方式争夺模型价值"
+          note="开放权重单独列为部署状态，路线只按主要任务和技术选择区分"
+          source="来源  各公司模型卡与官方发布页  截至2026年7月22日"
         />
         <div className="route-table" role="table" aria-label="五家模型路线比较">
           <div className="route-table-head" role="row">
             <span role="columnheader">模型</span>
-            <span role="columnheader">重点任务</span>
-            <span role="columnheader">公开依据</span>
+            <span role="columnheader">主要任务</span>
+            <span role="columnheader">技术与成本选择</span>
+            <span role="columnheader">部署状态</span>
           </div>
           {siteData.paths.map((item) => (
             <article key={item.model_family} role="row">
-              <div role="cell">
+              <div className="route-model" role="cell">
                 <strong>{item.model_family}</strong>
                 <span>{item.representative}</span>
               </div>
-              <h3 role="cell">{item.focus}</h3>
-              <p role="cell">{item.public_evidence}</p>
+              <div className="mobile-field" role="cell"><small>主要任务</small><h3>{item.focus}</h3></div>
+              <div className="mobile-field" role="cell"><small>技术与成本选择</small><p>{item.public_evidence}</p></div>
+              <div className="mobile-field route-status" role="cell"><small>部署状态</small><b>{item.deployment}</b></div>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="page-section" id="global">
+      <section className="page-section appendix-section" id="appendix">
         <SectionHead
-          eyebrow="04 / US MARKET ATTRIBUTION"
-          title="存储股在K3发布前已跌6.6%，发布日再跌9.1%"
-          note="比较两次单日涨跌，区分大盘、芯片龙头和存储板块"
+          eyebrow="APPENDIX / TECHNICAL BACKGROUND"
+          title="参数规模用于解释路线，美股波动不计入核心影响证据"
+          note="参数图保留真实量级差距，美股图保留发布前跌幅，用于说明归因边界"
         />
-        <div className="chart-card us-card">
-          <div className="us-chart-wrap">
-            <Bar data={usData} options={usOptions} plugins={[usBarLabelPlugin]} />
+        <details className="appendix-block" open>
+          <summary>
+            <span>旗舰模型参数时间线</span>
+            <small>K3与Qwen3.8总参数超过2T，图形不做压缩</small>
+          </summary>
+          <ParameterChart />
+        </details>
+        <details className="appendix-block">
+          <summary>
+            <span>美股与存储板块归因边界</span>
+            <small>存储股在K3发布前已经出现更早回撤</small>
+          </summary>
+          <div className="chart-card us-card">
+            <div className="us-chart-wrap"><Bar data={usData} options={usOptions} /></div>
+            <div className="boundary-note">
+              <strong>当前证据不足以把美股下跌计入K3影响</strong>
+              <p>存储股7月7日已跌6.6%，7月16日再跌9.1%，行业自身调整贯穿两次回撤</p>
+            </div>
           </div>
-          <div className="attribution-result">
-            <strong>当前价格能够支持的判断</strong>
-            <p>存储板块自身调整是两次回撤的共同因素；K3可能放大7月16日的AI估值担忧，独立影响无法量化</p>
-          </div>
-          <p className="chart-caption">
-            存储组合为Micron、SanDisk和Western Digital的单日收益等权平均；7月7日没有K3发布事件
-          </p>
-        </div>
+        </details>
       </section>
 
-      <section className="page-section router-section" id="openrouter">
-        <SectionHead
-          eyebrow="05 / OPENROUTER WEEKLY USAGE"
-          title="OpenRouter近7日全球第一为腾讯HY3，K3调用量相当于第一名的5%"
-          note="统一使用同一近7日窗口，输入与输出tokens相加，页面读取时间为2026年7月21日"
-        />
-        <div className="chart-card router-chart-card">
-          <div className="router-chart-wrap">
-            <Bar data={routerData} options={routerOptions} plugins={[routerLabelPlugin]} />
-          </div>
-          <p className="chart-caption">
-            K3在窗口内只上线5天，当前调用量仍低于GLM-5.2约85%；Qwen3.8尚未进入OpenRouter，图中保留Qwen3.7 Max作为可调用参照
-          </p>
-        </div>
-      </section>
-
-      <section className="page-section" id="parameters">
-        <SectionHead
-          eyebrow="06 / PARAMETER PATH"
-          title="K3和Qwen3.8把国产旗舰模型推到2T以上"
-          note="Qwen3.8为2.4T预览版，激活参数和开放权重时间尚未披露"
-        />
-        <ParameterChart />
-      </section>
-
-      <section className="tracking-section">
-        <div>
-          <p className="eyebrow">NEXT RELEASE</p>
-          <h2>下一次模型发布继续沿用同一把尺子</h2>
-        </div>
-        <div className="tracking-list">
-          <span>发布时间与首个交易日</span>
-          <span>事件前后的完整股价路径</span>
-          <span>解禁、配售和成交量</span>
-          <span>OpenRouter调用与供应商数</span>
-          <span>API价格与可比收入</span>
-        </div>
+      <section className="decision-section">
+        <p className="eyebrow">WHAT THE BOSS SHOULD REMEMBER</p>
+        <h2>老板只需要记住三句话</h2>
+        <ol>
+          <li>GLM和K3在29天内连续把中国模型能力上限推高7分和6分，全球差距缩至3分</li>
+          <li>GLM已经进入全球调用前五和开放部署生态，K3的能力位置领先于当前调用扩散速度</li>
+          <li>两次发布都触发纯模型股两位数波动，资本市场已把模型能力变化计入竞争预期</li>
+        </ol>
       </section>
 
       <footer>
         <div>
-          <strong>GLM-5.2 × Kimi K3</strong>
-          <p>港股与美股数据截至2026年7月20日，OpenRouter页面截至2026年7月21日</p>
+          <strong>中国旗舰模型即时影响追踪</strong>
+          <p>能力、调用与生态数据截至2026年7月22日，港股与美股数据截至2026年7月20日</p>
         </div>
         <details>
           <summary>查看来源与口径</summary>
           <div className="source-links">
+            <a href="https://artificialanalysis.ai/articles/four-frontier-launches-in-eight-days-six-labs-now-field-a-model-above-50-on-the-artificial-analysis-intelligence-index" target="_blank" rel="noreferrer">全球能力与成本比较</a>
+            <a href="https://artificialanalysis.ai/articles/glm-5-2-is-the-new-leading-open-weights-model-on-the-artificial-analysis-intelligence-index/" target="_blank" rel="noreferrer">GLM-5.2独立评测</a>
+            <a href="https://artificialanalysis.ai/models/comparisons/kimi-k3-vs-glm-5-2" target="_blank" rel="noreferrer">K3与GLM对比</a>
+            <a href="https://huggingface.co/zai-org/GLM-5.2" target="_blank" rel="noreferrer">GLM-5.2模型页</a>
+            <a href="https://openrouter.ai/rankings" target="_blank" rel="noreferrer">OpenRouter周调用排行</a>
+            <a href="https://openrouter.ai/moonshotai/kimi-k3" target="_blank" rel="noreferrer">Kimi K3调用页</a>
             <a href="https://docs.bigmodel.cn/cn/update/new-releases" target="_blank" rel="noreferrer">GLM发布记录</a>
             <a href="https://z.ai/blog/glm-5.2" target="_blank" rel="noreferrer">GLM-5.2官方说明</a>
             <a href="https://www.kimi.com/fr-fr/blog/kimi-k3" target="_blank" rel="noreferrer">Kimi K3官方博客</a>
             <a href="https://www.kimi.com/resources/kimi-code-introduction" target="_blank" rel="noreferrer">Kimi Code官方说明</a>
             <a href="https://www.minimax.io/models/text/m3" target="_blank" rel="noreferrer">MiniMax M3官方说明</a>
-            <a href="https://openrouter.ai/rankings" target="_blank" rel="noreferrer">OpenRouter周调用排行</a>
-            <a href="https://apnews.com/article/e1c646be279423406586c67c79e738e4" target="_blank" rel="noreferrer">7月16日美股收盘报道</a>
-            <a href="https://apnews.com/article/65449e9565fba441a617f9517e097f5a" target="_blank" rel="noreferrer">7月17日美股与K3报道</a>
             <a href="https://api-docs.deepseek.com/news/news260424/" target="_blank" rel="noreferrer">DeepSeek参数资料</a>
-            <a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B" target="_blank" rel="noreferrer">Qwen3.5 397B官方模型卡</a>
-            <a href="https://huggingface.co/Qwen/Qwen3.6-35B-A3B" target="_blank" rel="noreferrer">Qwen3.6 35B官方模型卡</a>
-            <a href="https://docs.qwencloud.com/token-plan/overview" target="_blank" rel="noreferrer">Qwen3.8官方预览入口</a>
-            <a href="https://docs.qwencloud.com/developer-guides/getting-started/text-generation-models" target="_blank" rel="noreferrer">Qwen3.8官方模型说明</a>
-            <a href="https://x.com/Alibaba_Qwen/status/2078759124914098291" target="_blank" rel="noreferrer">Qwen3.8官方公告</a>
-            <a href="https://ca.investing.com/indices/nasdaq-composite-historical-data" target="_blank" rel="noreferrer">纳斯达克历史行情</a>
-            <a href="https://ca.investing.com/equities/nvidia-corp-historical-data" target="_blank" rel="noreferrer">NVIDIA历史行情</a>
+            <a href="https://docs.qwencloud.com/developer-guides/getting-started/text-generation-models" target="_blank" rel="noreferrer">Qwen3.8官方说明</a>
             <a href="https://stockanalysis.com/quote/hkg/9988/history/" target="_blank" rel="noreferrer">阿里港股行情</a>
             <a href="https://stockanalysis.com/quote/hkg/0700/history/" target="_blank" rel="noreferrer">腾讯港股行情</a>
             <a href="https://stockanalysis.com/quote/hkg/9888/history/" target="_blank" rel="noreferrer">百度港股行情</a>
-            <a href="https://stockanalysis.com/stocks/mu/history/" target="_blank" rel="noreferrer">Micron历史行情</a>
-            <a href="https://stockanalysis.com/stocks/sndk/history/" target="_blank" rel="noreferrer">SanDisk历史行情</a>
-            <a href="https://stockanalysis.com/stocks/wdc/history/" target="_blank" rel="noreferrer">Western Digital历史行情</a>
+            <a href="https://stockanalysis.com/stocks/mu/history/" target="_blank" rel="noreferrer">Micron行情</a>
+            <a href="https://stockanalysis.com/stocks/sndk/history/" target="_blank" rel="noreferrer">SanDisk行情</a>
+            <a href="https://stockanalysis.com/stocks/wdc/history/" target="_blank" rel="noreferrer">Western Digital行情</a>
           </div>
-          <p>股价图按窗口首日归一为100，周末发布映射到下一交易日；事件标注用于定位时间，不代表单一因果归属</p>
+          <p>股价图以2026年6月12日为100，周末发布映射至下一交易日，事件标记只用于定位时间</p>
+          <p>OpenRouter日均值使用同一个近7日窗口，输入与输出tokens合计除以7</p>
         </details>
       </footer>
     </main>

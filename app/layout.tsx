@@ -10,19 +10,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: base,
-    title: "GLM-5.2与Kimi K3市场反应",
-    description: "用完整股价路径、OpenRouter调用量和参数变化比较GLM-5.2与Kimi K3发布后的市场反应",
+    title: "中国旗舰模型即时影响追踪",
+    description: "29天，中国模型与全球第一的差距由16分缩至3分，用能力、调用、生态和资本数据追踪GLM-5.2与Kimi K3的即时影响",
     openGraph: {
-      title: "GLM-5.2与Kimi K3市场反应",
-      description: "GLM利好集中在智谱，K3后两家纯模型股同步下跌",
+      title: "29天，中国模型与全球第一的差距由16分缩至3分",
+      description: "中国旗舰模型即时影响追踪，用能力、调用、生态和资本数据记录GLM-5.2与Kimi K3发布后的变化",
       type: "website",
-      images: [{ url: new URL("/og.png", base).toString(), width: 1734, height: 907 }],
+      images: [{ url: new URL("/og-v2.png", base).toString(), width: 1731, height: 909 }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "GLM-5.2与Kimi K3市场反应",
-      description: "GLM利好集中在智谱，K3后两家纯模型股同步下跌",
-      images: [new URL("/og.png", base).toString()],
+      title: "29天，中国模型与全球第一的差距由16分缩至3分",
+      description: "中国旗舰模型即时影响追踪，用能力、调用、生态和资本数据记录GLM-5.2与Kimi K3发布后的变化",
+      images: [new URL("/og-v2.png", base).toString()],
     },
   };
 }

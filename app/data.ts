@@ -815,11 +815,11 @@ export const siteData = {
       "date": "2026-06-17",
       "family": "GLM",
       "model": "GLM-5.2",
-      "total_params_bn": 753,
-      "active_params_bn": null,
+      "total_params_bn": 744,
+      "active_params_bn": 40,
       "chart_role": "mainline",
-      "parameter_basis": "Hugging Face模型页文件统计",
-      "change_note": "模型页统计约753B，官方未单独披露激活参数量"
+      "parameter_basis": "官方架构参数",
+      "change_note": "总参数与GLM-5接近，激活参数保持40B"
     },
     {
       "date": "2026-07-16",
@@ -843,46 +843,50 @@ export const siteData = {
     }
   ],
   "routerWeekly": [
-    { "model": "腾讯 HY3 免费版", "tokens_tn": 11.840, "rank": 1, "availability": "完整近7日" },
-    { "model": "小米 MiMo V2.5", "tokens_tn": 9.373, "rank": 2, "availability": "完整近7日" },
-    { "model": "DeepSeek V4 Flash", "tokens_tn": 5.335, "rank": 3, "availability": "完整近7日" },
-    { "model": "GLM-5.2", "tokens_tn": 3.573, "rank": 4, "availability": "完整近7日" },
-    { "model": "MiniMax M3", "tokens_tn": 3.457, "rank": 5, "availability": "完整近7日" },
-    { "model": "Claude 4.7 Opus", "tokens_tn": 2.065, "rank": 8, "availability": "完整近7日" },
-    { "model": "GPT-5.5", "tokens_tn": 0.631, "rank": 14, "availability": "完整近7日" },
-    { "model": "Kimi K3", "tokens_tn": 0.550, "rank": 19, "availability": "上线5天" },
-    { "model": "Qwen3.7 Max", "tokens_tn": 0.183, "rank": 37, "availability": "完整近7日" }
+    { "model": "腾讯 HY3 免费版", "tokens_tn": 10.237, "rank": 1, "availability": "完整近7日" },
+    { "model": "小米 MiMo V2.5", "tokens_tn": 9.428, "rank": 2, "availability": "完整近7日" },
+    { "model": "DeepSeek V4 Flash", "tokens_tn": 5.370, "rank": 3, "availability": "完整近7日" },
+    { "model": "GLM-5.2", "tokens_tn": 3.631, "rank": 4, "availability": "完整近7日" },
+    { "model": "MiniMax M3", "tokens_tn": 3.225, "rank": 5, "availability": "完整近7日" },
+    { "model": "Claude 4.7 Opus", "tokens_tn": 1.931, "rank": 8, "availability": "完整近7日" },
+    { "model": "Kimi K3", "tokens_tn": 0.741, "rank": 14, "availability": "完整近7日" },
+    { "model": "GPT-5.5", "tokens_tn": 0.599, "rank": 16, "availability": "完整近7日" }
   ],
   "paths": [
     {
       "model_family": "GLM",
       "representative": "GLM-5.2",
-      "focus": "长程工程任务",
-      "public_evidence": "1M文本上下文，重点训练大型实现、自动化研究、性能优化和复杂调试"
+      "focus": "大型工程与复杂调试",
+      "public_evidence": "1M文本上下文，40B激活参数，兼顾大型实现、自动化研究与输出速度",
+      "deployment": "开放权重"
     },
     {
       "model_family": "Kimi",
       "representative": "Kimi K3",
       "focus": "代码仓库与长程Agent",
-      "public_evidence": "1M上下文和原生视觉，Kimi Code读取整个代码仓库并执行多步任务，K3还服务Agent Swarm"
+      "public_evidence": "1M上下文和原生视觉，2.8T总参数，Kimi Code读取完整代码仓库并执行多步任务",
+      "deployment": "API可用"
     },
     {
       "model_family": "Qwen",
       "representative": "Qwen3.8-Max Preview",
-      "focus": "综合推理与模型分档",
-      "public_evidence": "Max Preview支持1M上下文、思考和函数调用，Qwen同时保留Max、Plus、Flash和开源小模型"
+      "focus": "综合多模态与模型分档",
+      "public_evidence": "2.4T预览版支持1M上下文、思考和函数调用，同时保留Max、Plus、Flash产品梯度",
+      "deployment": "预览API"
     },
     {
       "model_family": "DeepSeek",
       "representative": "DeepSeek V4",
-      "focus": "低激活参数与低成本",
-      "public_evidence": "Pro每次激活49B，Flash激活13B，两档均支持1M上下文，用规模分档控制速度和价格"
+      "focus": "低成本推理与代码",
+      "public_evidence": "Pro激活49B，Flash激活13B，两档均支持1M上下文，用激活规模控制速度和价格",
+      "deployment": "开放权重"
     },
     {
       "model_family": "MiniMax",
       "representative": "MiniMax M3",
       "focus": "视频理解与电脑操作",
-      "public_evidence": "支持文本、图像和视频输入，1M上下文，并能直接操作桌面应用"
+      "public_evidence": "23B激活参数，支持文本、图像和视频输入，1M上下文，并能直接操作桌面应用",
+      "deployment": "开放权重"
     }
   ]
 } as const;
