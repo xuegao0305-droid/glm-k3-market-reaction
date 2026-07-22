@@ -852,6 +852,74 @@ export const siteData = {
     { "model": "Kimi K3", "tokens_tn": 0.741, "rank": 14, "availability": "完整近7日" },
     { "model": "GPT-5.5", "tokens_tn": 0.599, "rank": 16, "availability": "完整近7日" }
   ],
+  "apiPricing": [
+    {
+      "model": "Kimi K3",
+      "provider": "Kimi",
+      "input_usd_per_mtok": 3,
+      "cache_usd_per_mtok": 0.3,
+      "output_usd_per_mtok": 15,
+      "aa_score": 57,
+      "aa_cost_per_task_usd": 0.9541,
+      "price_note": "1M上下文，单一价格档",
+      "highlight": "可比项最高"
+    },
+    {
+      "model": "GLM-5.2",
+      "provider": "Z.AI",
+      "input_usd_per_mtok": 1.4,
+      "cache_usd_per_mtok": 0.26,
+      "output_usd_per_mtok": 4.4,
+      "aa_score": 51,
+      "aa_cost_per_task_usd": 0.4683,
+      "price_note": "1M上下文，缓存存储限时免费",
+      "highlight": ""
+    },
+    {
+      "model": "MiniMax M3",
+      "provider": "MiniMax",
+      "input_usd_per_mtok": 0.3,
+      "cache_usd_per_mtok": 0.06,
+      "output_usd_per_mtok": 1.2,
+      "aa_score": 44,
+      "aa_cost_per_task_usd": 0.1246,
+      "price_note": "不超过512K的页面五折价，超长上下文档翻倍",
+      "highlight": ""
+    },
+    {
+      "model": "DeepSeek V4 Pro",
+      "provider": "DeepSeek",
+      "input_usd_per_mtok": 0.435,
+      "cache_usd_per_mtok": 0.003625,
+      "output_usd_per_mtok": 0.87,
+      "aa_score": 44,
+      "aa_cost_per_task_usd": 0.04484,
+      "price_note": "1M上下文，Max推理档参与AA评测",
+      "highlight": ""
+    },
+    {
+      "model": "DeepSeek V4 Flash",
+      "provider": "DeepSeek",
+      "input_usd_per_mtok": 0.14,
+      "cache_usd_per_mtok": 0.0028,
+      "output_usd_per_mtok": 0.28,
+      "aa_score": 40,
+      "aa_cost_per_task_usd": 0.02228,
+      "price_note": "1M上下文，Max推理档参与AA评测",
+      "highlight": "最低价"
+    },
+    {
+      "model": "Qwen3.8 Max Preview",
+      "provider": "Qwen Cloud",
+      "input_usd_per_mtok": null,
+      "cache_usd_per_mtok": null,
+      "output_usd_per_mtok": null,
+      "aa_score": null,
+      "aa_cost_per_task_usd": null,
+      "price_note": "预览期仅Token Plan，个人限时每月$6、$18、$68",
+      "highlight": "待定价"
+    }
+  ],
   "paths": [
     {
       "model_family": "GLM",

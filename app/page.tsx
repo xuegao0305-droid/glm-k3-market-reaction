@@ -192,6 +192,20 @@ const capabilityOptions: ChartOptions<"bar"> = {
   },
 };
 
+const apiPriceFormatter = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 6,
+});
+
+function formatApiPrice(value: number | null) {
+  return value === null ? "—" : `$${apiPriceFormatter.format(value)}`;
+}
+
+function formatTaskCost(value: number | null) {
+  if (value === null) return "暂无同口径成本";
+  return `$${value < 0.1 ? value.toFixed(3) : value.toFixed(2)}/任务`;
+}
+
 const selectedRouterRows = siteData.routerWeekly.filter((row) =>
   [
     "腾讯 HY3 免费版",
@@ -595,6 +609,7 @@ export default function Home() {
         <a className="brand" href="#top">CHINA MODEL IMPACT TRACKER</a>
         <div className="nav-links">
           <a href="#capability">能力位置</a>
+          <a href="#pricing">价格成本</a>
           <a href="#usage">全球调用</a>
           <a href="#ecosystem">生态扩散</a>
           <a href="#capital">资本反应</a>
@@ -679,9 +694,82 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="page-section pricing-section" id="pricing">
+        <SectionHead
+          eyebrow="02 / PRICE AND DEPLOYMENT"
+          title="K3在五款可比国产模型中价格最高，AA每任务成本约为GLM的2倍"
+          note="官方输出价显示费率，AA每任务成本计入同一套任务实际消耗的输入、缓存、推理和回答Token，两种口径得出相同方向"
+          source="来源  各厂商官方定价页、Artificial Analysis v4.1、NVIDIA与OCP公开规格  2026年7月22日"
+        />
+
+        <div className="pricing-table" role="table" aria-label="中国前沿模型API价格与实测任务成本">
+          <div className="pricing-table-head" role="row">
+            <span role="columnheader">模型</span>
+            <span role="columnheader">官方API价  美元/百万Token</span>
+            <span role="columnheader">AA能力与每任务成本</span>
+            <span role="columnheader">价格口径</span>
+          </div>
+          {siteData.apiPricing.map((row) => (
+            <article className={row.model === "Kimi K3" ? "pricing-row pricing-featured" : "pricing-row"} key={row.model} role="row">
+              <div className="pricing-model" role="cell">
+                <span>{row.provider}</span>
+                <strong>{row.model}</strong>
+                {row.highlight ? <b>{row.highlight}</b> : null}
+              </div>
+              <div className="mobile-field" role="cell">
+                <small>官方API价  美元/百万Token</small>
+                {row.input_usd_per_mtok === null ? (
+                  <div className="unpriced">暂无按Token现付价</div>
+                ) : (
+                  <dl className="token-prices">
+                    <div><dt>输入</dt><dd>{formatApiPrice(row.input_usd_per_mtok)}</dd></div>
+                    <div><dt>缓存</dt><dd>{formatApiPrice(row.cache_usd_per_mtok)}</dd></div>
+                    <div><dt>输出</dt><dd>{formatApiPrice(row.output_usd_per_mtok)}</dd></div>
+                  </dl>
+                )}
+              </div>
+              <div className="mobile-field aa-cost" role="cell">
+                <small>AA能力与每任务成本</small>
+                <strong>{row.aa_score === null ? "待评" : `${row.aa_score}分`}</strong>
+                <span>{formatTaskCost(row.aa_cost_per_task_usd)}</span>
+              </div>
+              <div className="mobile-field price-note" role="cell">
+                <small>价格口径</small>
+                <p>{row.price_note}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside className="deployment-proof" aria-label="Kimi K3单机部署边界">
+          <div className="deployment-copy">
+            <p className="eyebrow">SELF-HOSTING BOUNDARY</p>
+            <h3>K3一台DGX B200装不下可用的MXFP4部署</h3>
+            <p>按公开规格推算，权重与量化scale已经超过整机显存，尚未计入KV Cache、运行缓冲和非FP4张量</p>
+          </div>
+          <div className="memory-inequality">
+            <div>
+              <span>K3权重与scale</span>
+              <strong>约1.49TB</strong>
+            </div>
+            <b aria-hidden="true">&gt;</b>
+            <div>
+              <span>DGX B200总显存</span>
+              <strong>1.44TB</strong>
+            </div>
+          </div>
+          <div className="deployment-verdict">
+            <strong>官方建议64个以上加速器的超节点</strong>
+            <span>公开规格推算，不是本地实测，完整权重计划于7月27日前发布</span>
+          </div>
+        </aside>
+
+        <p className="pricing-method">AA每任务成本是Intelligence Index任务的加权平均实测成本，不代表任意用户任务的固定账单  MiniMax展示不超过512K上下文的页面五折价  Qwen3.8当前只有动态Credits订阅，无法换算为每百万Token</p>
+      </section>
+
       <section className="page-section dark-section" id="usage">
         <SectionHead
-          eyebrow="02 / DEVELOPER ADOPTION"
+          eyebrow="03 / DEVELOPER ADOPTION"
           title="GLM日均调用达到全球第一的35%，K3达到7%"
           note="所有模型使用同一个近7日窗口，日均值为输入与输出tokens合计除以7"
           source="来源  OpenRouter周排行  读取于2026年7月21日"
@@ -712,7 +800,7 @@ export default function Home() {
 
       <section className="page-section" id="ecosystem">
         <SectionHead
-          eyebrow="03 / ECOSYSTEM DIFFUSION"
+          eyebrow="04 / ECOSYSTEM DIFFUSION"
           title="GLM已进入开放部署生态，K3当前依靠API扩散"
           note="两款模型适用的扩散指标不同，页面分别展示开放权重下载和API真实调用"
           source="来源  Hugging Face、Artificial Analysis、OpenRouter  2026年7月22日快照"
@@ -759,7 +847,7 @@ export default function Home() {
 
       <section className="page-section" id="capital">
         <SectionHead
-          eyebrow="04 / CAPITAL REPRICING"
+          eyebrow="05 / CAPITAL REPRICING"
           title="智谱在两次发布后的下一交易日分别涨32.8%和跌28.5%"
           note="K3发布后MiniMax同日跌15.6%，影响覆盖同业，智谱此前的解禁与配售限制了单一因果归因"
           source="来源  港股收盘价  截至2026年7月20日"
@@ -794,7 +882,7 @@ export default function Home() {
 
       <section className="page-section route-section" id="routes">
         <SectionHead
-          eyebrow="05 / MODEL ROUTES"
+          eyebrow="06 / MODEL ROUTES"
           title="五家公司用不同任务、成本和部署方式争夺模型价值"
           note="开放权重单独列为部署状态，路线只按主要任务和技术选择区分"
           source="来源  各公司模型卡与官方发布页  截至2026年7月22日"
@@ -872,6 +960,16 @@ export default function Home() {
             <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking" target="_blank" rel="noreferrer">Artificial Analysis评测方法</a>
             <a href="https://artificialanalysis.ai/articles/glm-5-2-is-the-new-leading-open-weights-model-on-the-artificial-analysis-intelligence-index/" target="_blank" rel="noreferrer">GLM-5.2独立评测</a>
             <a href="https://artificialanalysis.ai/models/comparisons/kimi-k3-vs-glm-5-2" target="_blank" rel="noreferrer">K3与GLM对比</a>
+            <a href="https://artificialanalysis.ai/models/minimax-m3" target="_blank" rel="noreferrer">MiniMax M3独立评测</a>
+            <a href="https://artificialanalysis.ai/models/deepseek-v4-pro" target="_blank" rel="noreferrer">DeepSeek V4 Pro独立评测</a>
+            <a href="https://artificialanalysis.ai/models/deepseek-v4-flash" target="_blank" rel="noreferrer">DeepSeek V4 Flash独立评测</a>
+            <a href="https://docs.z.ai/guides/overview/pricing" target="_blank" rel="noreferrer">GLM官方API定价</a>
+            <a href="https://platform.kimi.ai/docs/pricing/chat-k3" target="_blank" rel="noreferrer">K3官方API定价</a>
+            <a href="https://docs.qwencloud.com/token-plan/overview" target="_blank" rel="noreferrer">Qwen3.8 Token Plan</a>
+            <a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noreferrer">DeepSeek官方API定价</a>
+            <a href="https://platform.minimax.io/docs/guides/pricing-paygo" target="_blank" rel="noreferrer">MiniMax官方API定价</a>
+            <a href="https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html" target="_blank" rel="noreferrer">DGX B200官方规格</a>
+            <a href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf" target="_blank" rel="noreferrer">OCP MXFP4格式规范</a>
             <a href="https://huggingface.co/zai-org/GLM-5.2" target="_blank" rel="noreferrer">GLM-5.2模型页</a>
             <a href="https://openrouter.ai/rankings" target="_blank" rel="noreferrer">OpenRouter周调用排行</a>
             <a href="https://openrouter.ai/moonshotai/kimi-k3" target="_blank" rel="noreferrer">Kimi K3调用页</a>

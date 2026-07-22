@@ -338,6 +338,252 @@ summary:focus-visible {
   line-height: 1.6;
 }
 
+.pricing-section {
+  padding-top: 116px;
+}
+
+.pricing-table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(255, 253, 248, 0.9);
+  box-shadow: 0 24px 70px rgba(31, 39, 55, 0.06);
+}
+
+.pricing-table-head,
+.pricing-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.7fr) minmax(350px, 1.45fr) minmax(175px, 0.72fr) minmax(220px, 0.95fr);
+  gap: 26px;
+  align-items: center;
+  padding: 23px 28px;
+}
+
+.pricing-table-head {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.pricing-row {
+  min-height: 122px;
+}
+
+.pricing-row + .pricing-row {
+  border-top: 1px solid var(--line);
+}
+
+.pricing-featured {
+  background: rgba(212, 85, 70, 0.045);
+  box-shadow: inset 5px 0 var(--red);
+}
+
+.pricing-model {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pricing-model span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pricing-model strong {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.pricing-model b {
+  margin-top: 3px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pricing-featured .pricing-model b {
+  background: var(--red);
+  color: white;
+}
+
+.token-prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.token-prices div {
+  padding: 0 16px;
+}
+
+.token-prices div:first-child {
+  padding-left: 0;
+}
+
+.token-prices div + div {
+  border-left: 1px solid var(--line);
+}
+
+.token-prices dt,
+.token-prices dd {
+  margin: 0;
+}
+
+.token-prices dt {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.token-prices dd {
+  margin-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(16px, 1.35vw, 21px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.unpriced {
+  padding: 16px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.aa-cost {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aa-cost strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 25px;
+}
+
+.aa-cost span,
+.price-note p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.price-note p {
+  margin: 0;
+}
+
+.deployment-proof {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(440px, 0.9fr);
+  gap: 34px 58px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 34px 36px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: white;
+}
+
+.deployment-copy .eyebrow {
+  margin-bottom: 12px;
+  color: #91bae5;
+}
+
+.deployment-copy h3 {
+  max-width: 660px;
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 39px);
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+}
+
+.deployment-copy > p:last-child {
+  max-width: 720px;
+  margin: 18px 0 0;
+  color: #b9c0ca;
+  font-size: 13px;
+  line-height: 1.72;
+}
+
+.memory-inequality {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.memory-inequality > div {
+  min-height: 132px;
+  padding: 24px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.memory-inequality span,
+.memory-inequality strong {
+  display: block;
+}
+
+.memory-inequality span {
+  color: #aeb6c2;
+  font-size: 11px;
+}
+
+.memory-inequality strong {
+  margin-top: 17px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: -0.04em;
+}
+
+.memory-inequality > b {
+  color: #ee8b7e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 28px;
+}
+
+.deployment-verdict {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.deployment-verdict strong {
+  color: #f09285;
+  font-size: 14px;
+}
+
+.deployment-verdict span {
+  color: #929caa;
+  font-size: 11px;
+  text-align: right;
+}
+
+.pricing-method {
+  margin: 14px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
 .dark-section {
   max-width: none;
   padding-right: max(5vw, calc((100vw - 1500px) / 2 + 5vw));
@@ -889,6 +1135,16 @@ footer summary {
     grid-template-columns: minmax(115px, 0.5fr) minmax(160px, 0.7fr) minmax(280px, 1.5fr) 100px;
     gap: 18px;
   }
+
+  .pricing-table-head,
+  .pricing-row {
+    grid-template-columns: minmax(130px, 0.6fr) minmax(300px, 1.35fr) minmax(155px, 0.7fr) minmax(190px, 0.85fr);
+    gap: 18px;
+  }
+
+  .deployment-proof {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {
@@ -974,6 +1230,76 @@ footer summary {
     padding-right: 8px;
     padding-left: 8px;
     border-radius: 17px;
+  }
+
+  .pricing-table-head {
+    display: none;
+  }
+
+  .pricing-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    min-height: auto;
+    padding: 26px 22px;
+  }
+
+  .pricing-featured {
+    box-shadow: inset 4px 0 var(--red);
+  }
+
+  .token-prices div {
+    padding: 0 10px;
+  }
+
+  .token-prices dd {
+    font-size: 17px;
+  }
+
+  .aa-cost {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+
+  .aa-cost small {
+    grid-column: 1 / -1;
+  }
+
+  .aa-cost strong {
+    font-size: 22px;
+  }
+
+  .deployment-proof {
+    gap: 26px;
+    padding: 28px 22px;
+    border-radius: 18px;
+  }
+
+  .memory-inequality {
+    gap: 9px;
+  }
+
+  .memory-inequality > div {
+    min-height: 112px;
+    padding: 18px 13px;
+  }
+
+  .memory-inequality strong {
+    font-size: 19px;
+  }
+
+  .memory-inequality > b {
+    font-size: 21px;
+  }
+
+  .deployment-verdict {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .deployment-verdict span {
+    text-align: left;
   }
 
   .capability-chart-wrap {
