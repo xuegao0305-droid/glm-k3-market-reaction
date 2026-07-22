@@ -30,7 +30,7 @@ test("server-renders the full impact analysis", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>中国旗舰模型即时影响追踪<\/title>/i);
-  assert.match(html, /29天，中国模型与全球第一的差距由16分缩至3分/);
+  assert.match(html, /29天，中国模型与全球第一的差距由14分缩至3分/);
   assert.match(html, /id="capability"/);
   assert.match(html, /id="usage"/);
   assert.match(html, /id="ecosystem"/);
@@ -52,6 +52,11 @@ test("keeps the evidence data and source links in the published page", async () 
   assert.match(data, /"腾讯 HY3 免费版"/);
   assert.match(data, /"Kimi K3", "tokens_tn": 0\.741/);
   assert.match(page, /Artificial Analysis/i);
+  assert.match(page, /Qwen3\.7 Max", score: 46/);
+  assert.match(page, /Kimi K3", score: 57/);
+  assert.match(page, /Qwen3\.8 Max Preview截至2026年7月22日14:40尚未评分/);
+  assert.match(page, /<strong>\$0\.95<\/strong>/);
+  assert.match(page, /K3每项任务成本，全球第一为\$2\.75/);
   assert.match(page, /https:\/\/openrouter\.ai\/rankings/);
   assert.match(page, /https:\/\/stockanalysis\.com\/quote\/hkg\/9988\/history\//);
 });

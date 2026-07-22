@@ -128,7 +128,7 @@ function SectionHead({
 }
 
 const capabilityRows = [
-  { label: "6月初  国内原高", score: 44, color: palette.light },
+  { label: "6月初  Qwen3.7 Max", score: 46, color: palette.qwen },
   { label: "6月17日  GLM-5.2", score: 51, color: palette.glm },
   { label: "7月16日  Kimi K3", score: 57, color: palette.kimi },
   { label: "7月17日  全球第一", score: 60, color: palette.ink },
@@ -606,9 +606,9 @@ export default function Home() {
       <header className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow">GLM-5.2 × KIMI K3 / 首周即时影响</p>
-          <h1>29天，中国模型与全球第一的差距由16分缩至3分</h1>
+          <h1>29天，中国模型与全球第一的差距由14分缩至3分</h1>
           <p className="hero-lede">
-            GLM-5.2把国内开放权重最高分由44提至51，Kimi K3随后达到57，全球六家超过50分的模型实验室中，中国占两家
+            GLM-5.2把国内模型最高分由Qwen3.7 Max的46分提至51分，Kimi K3随后达到57分，全球六家超过50分的模型实验室中，中国占两家
           </p>
           <div className="hero-actions">
             <a className="primary-button" href="#capability">查看四类证据</a>
@@ -619,8 +619,8 @@ export default function Home() {
           <p>中国最高分与全球第一的差距</p>
           <div className="gap-row neutral">
             <span>6月初</span>
-            <strong>16分</strong>
-            <small>44 / 60</small>
+            <strong>14分</strong>
+            <small>46 / 60</small>
           </div>
           <div className="gap-row glm">
             <span>GLM-5.2</span>
@@ -639,7 +639,7 @@ export default function Home() {
       <section className="proof-strip" aria-label="四类即时证据摘要">
         <article>
           <span>能力位置</span>
-          <strong>全球第3</strong>
+          <strong>全球第4</strong>
           <p>K3 57分，GLM 51分</p>
         </article>
         <article>
@@ -663,8 +663,8 @@ export default function Home() {
         <SectionHead
           eyebrow="01 / CAPABILITY FRONTIER"
           title="GLM先跨过50分，K3随后逼近全球第一"
-          note="同一评测中，GLM较此前国内最高分提高7分，K3再提高6分，能力进步在29天内连续发生两次"
-          source="来源  Artificial Analysis  2026年7月17日"
+          note="同一评测中，GLM较Qwen3.7 Max提高5分，K3再提高6分，能力进步在29天内连续发生两次"
+          source="来源  Artificial Analysis Intelligence Index v4.1  2026年7月22日"
         />
         <div className="chart-card capability-card">
           <div className="capability-chart-wrap">
@@ -673,8 +673,9 @@ export default function Home() {
           <div className="capability-foot">
             <span><strong>2 / 6</strong> 超过50分的实验室来自中国</span>
             <span><strong>57 / 60</strong> K3与全球第一只差3分</span>
-            <span><strong>$0.94</strong> K3每项任务成本，全球第一为$2.75</span>
+            <span><strong>$0.95</strong> K3每项任务成本，全球第一为$2.75</span>
           </div>
+          <p className="capability-method">AA v4.1只评估英文文本能力，Qwen3.8 Max Preview截至2026年7月22日14:40尚未评分</p>
         </div>
       </section>
 
@@ -851,7 +852,7 @@ export default function Home() {
         <p className="eyebrow">WHAT THE BOSS SHOULD REMEMBER</p>
         <h2>老板只需要记住三句话</h2>
         <ol>
-          <li>GLM和K3在29天内连续把中国模型能力上限推高7分和6分，全球差距缩至3分</li>
+          <li>GLM和K3在29天内连续把中国模型最高分提高5分和6分，全球差距缩至3分</li>
           <li>GLM已经进入全球调用前五和开放部署生态，K3的能力位置领先于当前调用扩散速度</li>
           <li>两次发布都触发纯模型股两位数波动，资本市场已把模型能力变化计入竞争预期</li>
         </ol>
@@ -866,6 +867,9 @@ export default function Home() {
           <summary>查看来源与口径</summary>
           <div className="source-links">
             <a href="https://artificialanalysis.ai/articles/four-frontier-launches-in-eight-days-six-labs-now-field-a-model-above-50-on-the-artificial-analysis-intelligence-index" target="_blank" rel="noreferrer">全球能力与成本比较</a>
+            <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noreferrer">Artificial Analysis最新模型榜</a>
+            <a href="https://artificialanalysis.ai/models/qwen3-7-max" target="_blank" rel="noreferrer">Qwen3.7 Max最新评分</a>
+            <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking" target="_blank" rel="noreferrer">Artificial Analysis评测方法</a>
             <a href="https://artificialanalysis.ai/articles/glm-5-2-is-the-new-leading-open-weights-model-on-the-artificial-analysis-intelligence-index/" target="_blank" rel="noreferrer">GLM-5.2独立评测</a>
             <a href="https://artificialanalysis.ai/models/comparisons/kimi-k3-vs-glm-5-2" target="_blank" rel="noreferrer">K3与GLM对比</a>
             <a href="https://huggingface.co/zai-org/GLM-5.2" target="_blank" rel="noreferrer">GLM-5.2模型页</a>

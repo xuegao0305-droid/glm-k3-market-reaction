@@ -331,6 +331,13 @@ summary:focus-visible {
   font-size: 20px;
 }
 
+.capability-method {
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .dark-section {
   max-width: none;
   padding-right: max(5vw, calc((100vw - 1500px) / 2 + 5vw));

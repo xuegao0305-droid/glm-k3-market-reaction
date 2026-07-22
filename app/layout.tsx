@@ -11,18 +11,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: "中国旗舰模型即时影响追踪",
-    description: "29天，中国模型与全球第一的差距由16分缩至3分，用能力、调用、生态和资本数据追踪GLM-5.2与Kimi K3的即时影响",
+    description: "29天，中国模型与全球第一的差距由14分缩至3分，用能力、调用、生态和资本数据追踪GLM-5.2与Kimi K3的即时影响",
     openGraph: {
-      title: "29天，中国模型与全球第一的差距由16分缩至3分",
+      title: "29天，中国模型与全球第一的差距由14分缩至3分",
       description: "中国旗舰模型即时影响追踪，用能力、调用、生态和资本数据记录GLM-5.2与Kimi K3发布后的变化",
       type: "website",
-      images: [{ url: new URL("/og-v2.png", base).toString(), width: 1731, height: 909 }],
+      images: [{ url: new URL("/og-v3.png", base).toString(), width: 1731, height: 909 }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "29天，中国模型与全球第一的差距由16分缩至3分",
+      title: "29天，中国模型与全球第一的差距由14分缩至3分",
       description: "中国旗舰模型即时影响追踪，用能力、调用、生态和资本数据记录GLM-5.2与Kimi K3发布后的变化",
-      images: [new URL("/og-v2.png", base).toString()],
+      images: [new URL("/og-v3.png", base).toString()],
     },
   };
 }
